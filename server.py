@@ -39,6 +39,14 @@ STATE_FILE = os.path.join(BASE_DIR, "rating_state.json")
 VAPID_FILE = os.path.join(BASE_DIR, "vapid_keys.json")
 CHECK_TOKEN = os.environ.get("CHECK_TOKEN", "")
 CHECK_INTERVAL = int(os.environ.get("CHECK_INTERVAL", "1800"))  # 秒（既定30分）
+
+# ---- 転売（せどり）仕入れ監視。読み込めなくても株アプリは動く ----
+SEDORI_INTERVAL = int(os.environ.get("SEDORI_INTERVAL", "600"))  # 秒（既定10分）
+try:
+    import sedori
+except Exception as _e:
+    sedori = None
+    print("転売ウォッチを読み込めませんでした:", _e)
 TARGET_THRESHOLD = 0.005  # 目標株価がこの割合(0.5%)以上動いたら通知
 _push_lock = threading.Lock()
 
@@ -298,6 +306,42 @@ def check_ratings():
     return {"checked": len(all_syms), "sent": sent}
 
 
+def sedori_notify_all(payload):
+    """転売ウォッチの通知を、購読している全端末に送る。"""
+    if not (PUSH_AVAILABLE and VAPID):
+        return False
+    with _push_lock:
+        subs = load_subs()
+    if not subs:
+        return False
+    ok_any = False
+    dead = []
+    for endpoint, info in subs.items():
+        if send_one_push(info.get("sub"), payload):
+            ok_any = True
+        else:
+            dead.append(endpoint)
+    if dead:
+        with _push_lock:
+            subs2 = load_subs()
+            for ep in dead:
+                subs2.pop(ep, None)
+            save_subs(subs2)
+    return ok_any
+
+
+def sedori_background_loop():
+    """転売ウォッチを定期的に巡回する（サーバーが起きている間だけ動く）。"""
+    while True:
+        time.sleep(SEDORI_INTERVAL)
+        try:
+            r = sedori.check_watches(notify=sedori_notify_all)
+            if r.get("found"):
+                print(f"[転売ウォッチ] 新規{r['found']}件 / 通知{r['sent']}通")
+        except Exception as e:
+            print("[転売ウォッチ] 定期巡回に失敗:", e)
+
+
 def push_background_loop():
     """定期的にレーティングをチェック（サーバーが起きている間だけ動く）。"""
     while True:
@@ -371,6 +415,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             self.send_json(check_ratings())
             return
+        if parsed.path.startswith("/api/sedori/"):
+            if sedori is None:
+                self.send_json({"error": "転売ウォッチ機能が読み込めませんでした"}, 500)
+                return
+            self.handle_sedori_get(parsed.path, parse_qs(parsed.query))
+            return
         super().do_GET()
 
     def do_POST(self):
@@ -383,6 +433,12 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if parsed.path == "/api/push/test":
             self.handle_push_test()
+            return
+        if parsed.path.startswith("/api/sedori/"):
+            if sedori is None:
+                self.send_json({"error": "転売ウォッチ機能が読み込めませんでした"}, 500)
+                return
+            self.handle_sedori_post(parsed.path)
             return
         self.send_json({"error": "not found"}, 404)
 
@@ -976,6 +1032,109 @@ class Handler(SimpleHTTPRequestHandler):
         except (KeyError, IndexError, TypeError):
             return {"error": "データ形式が想定外でした", "symbol": symbol}
 
+    # ------------------------------------------------------------------
+    # 転売（せどり）ウォッチ
+    # ------------------------------------------------------------------
+    def handle_sedori_get(self, path, query):
+        if path == "/api/sedori/status":
+            st = sedori.status()
+            st["interval_min"] = max(1, round(SEDORI_INTERVAL / 60))
+            st["push_ready"] = bool(PUSH_AVAILABLE and VAPID)
+            st["subscribers"] = len(load_subs())
+            self.send_json(st)
+            return
+
+        if path == "/api/sedori/watches":
+            self.send_json({"watches": sedori.load_watches()})
+            return
+
+        if path == "/api/sedori/hits":
+            self.send_json({"hits": sedori.load_hits()})
+            return
+
+        if path == "/api/sedori/lookup":
+            # キーワードで商品を探して、JANコードを拾うための検索
+            kw = (query.get("keyword") or [""])[0].strip()
+            if not kw:
+                self.send_json({"error": "キーワードを入れてください"}, 400)
+                return
+            items, err = sedori.yahoo_search(keyword=kw, cheapest_first=False, results=30)
+            self.send_json({"items": items, "error": err})
+            return
+
+        if path == "/api/sedori/preview":
+            # 保存前のお試し検索（登録せずに結果だけ見る）
+            draft = {k: (v[0] if v else "") for k, v in query.items()}
+            try:
+                res = sedori.evaluate(draft, use_cache=False)
+            except Exception as e:
+                self.send_json({"error": f"検索に失敗しました: {e}"}, 400)
+                return
+            self.send_json(res)
+            return
+
+        if path == "/api/sedori/check":
+            # 外部cron用（CHECK_TOKENを設定している場合はトークン必須）
+            if CHECK_TOKEN and (query.get("token") or [""])[0] != CHECK_TOKEN:
+                self.send_json({"error": "forbidden"}, 403)
+                return
+            self.send_json(sedori.check_watches(notify=sedori_notify_all))
+            return
+
+        self.send_json({"error": "not found"}, 404)
+
+    def handle_sedori_post(self, path):
+        if path == "/api/sedori/watches":
+            body = self.read_json_body()
+            try:
+                w = sedori.upsert_watch(body.get("watch") or body)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, 400)
+                return
+            except Exception as e:
+                self.send_json({"error": f"保存に失敗しました: {e}"}, 500)
+                return
+            self.send_json({"ok": True, "watch": w})
+            return
+
+        if path == "/api/sedori/watches/delete":
+            body = self.read_json_body()
+            removed = sedori.delete_watch(body.get("id") or "")
+            self.send_json({"ok": True, "removed": removed})
+            return
+
+        if path == "/api/sedori/hits/clear":
+            sedori.clear_hits()
+            self.send_json({"ok": True})
+            return
+
+        if path == "/api/sedori/check":
+            # 画面の「今すぐ探す」ボタン用
+            self.send_json(sedori.check_watches(notify=sedori_notify_all))
+            return
+
+        if path == "/api/sedori/subscribe":
+            # 転売ウォッチ用の通知購読。
+            # /api/push/subscribe と違い、株アプリの監視銘柄(symbols)を消さない。
+            body = self.read_json_body()
+            sub = body.get("subscription")
+            if not sub or not sub.get("endpoint"):
+                self.send_json({"error": "subscription required"}, 400)
+                return
+            with _push_lock:
+                subs = load_subs()
+                prev = subs.get(sub["endpoint"]) or {}
+                subs[sub["endpoint"]] = {
+                    "sub": sub,
+                    "symbols": prev.get("symbols", []),
+                    "ts": int(time.time()),
+                }
+                save_subs(subs)
+            self.send_json({"ok": True})
+            return
+
+        self.send_json({"error": "not found"}, 404)
+
     def send_json(self, obj, status=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -1004,4 +1163,15 @@ if __name__ == "__main__":
         threading.Thread(target=push_background_loop, daemon=True).start()
     else:
         print("  通知(Web Push): 無効（pywebpush未インストール）")
+    if sedori is not None:
+        st = sedori.status()
+        keys = []
+        if not st["yahoo_ready"]:
+            keys.append("YAHOO_APPID")
+        if not st["rakuten_ready"]:
+            keys.append("RAKUTEN_APPID")
+        note = f"（APIキー未設定: {', '.join(keys)}）" if keys else ""
+        print(f"  転売ウォッチ: http://localhost:{PORT}/sedori.html"
+              f" / {max(1, round(SEDORI_INTERVAL / 60))}分ごとに巡回 {note}")
+        threading.Thread(target=sedori_background_loop, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

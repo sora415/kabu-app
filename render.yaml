@@ -6,6 +6,7 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python server.py
     envVars:
+      # --- 株アプリの通知（Web Push） ---
       - key: VAPID_PUBLIC
         sync: false
       - key: VAPID_PRIVATE
@@ -16,3 +17,15 @@ services:
         sync: false
       - key: CHECK_INTERVAL
         value: "1800"
+      # --- 転売ウォッチ ---
+      # YAHOO_APPID : Yahoo!デベロッパーネットワークのClient ID（無料）
+      #               https://e.developer.yahoo.co.jp/dashboard/
+      - key: YAHOO_APPID
+        sync: false
+      # RAKUTEN_APPID : 楽天ウェブサービスのアプリID（無料）
+      #                 https://webservice.rakuten.co.jp/
+      - key: RAKUTEN_APPID
+        sync: false
+      # 何秒ごとに商品を探しにいくか（600秒＝10分）
+      - key: SEDORI_INTERVAL
+        value: "600"

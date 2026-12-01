@@ -1,0 +1,243 @@
+/* 転売ウォッチ専用のスタイル。style.css の色変数(--bg など)を使う */
+
+.s-main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px 16px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+.s-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.s-h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.s-count { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.s-status { font-size: 13px; line-height: 1.7; }
+.s-status b { color: var(--text); }
+
+.s-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 5px 0 0;
+  line-height: 1.6;
+}
+.s-hint b { color: var(--text); }
+
+.s-field { margin-bottom: 13px; }
+.s-field > label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.s-field input,
+.s-field select,
+.s-field textarea {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 15px;   /* 16px未満だとiPhoneで拡大するのを防ぐため大きめ */
+}
+.s-field textarea { font-size: 13px; resize: vertical; }
+.s-field input:focus,
+.s-field select:focus,
+.s-field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.s-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .s-grid2 { grid-template-columns: 1fr; gap: 0; } }
+
+.s-row { display: flex; gap: 8px; }
+.s-row input { flex: 1; min-width: 0; }
+.s-nowrap { white-space: nowrap; }
+
+.s-req {
+  background: var(--down);
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+.s-badge-ok {
+  background: var(--up);
+  color: #06281a;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.s-btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.s-primary, .s-ghost {
+  padding: 12px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 140px;
+}
+.s-primary { background: var(--accent); color: #fff; }
+.s-ghost {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.s-primary:disabled, .s-ghost:disabled { opacity: .5; }
+.s-tiny {
+  background: var(--panel-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  padding: 5px 9px;
+  margin-left: auto;
+}
+
+.s-details { margin: 4px 0 12px; }
+.s-details summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--accent);
+  padding: 9px 0;
+}
+
+.s-msg {
+  margin-top: 11px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.s-msg.ok   { border-color: var(--up);     color: var(--up); }
+.s-msg.err  { border-color: var(--down);   color: var(--down); }
+.s-msg.warn { border-color: #d6a23a;       color: #e8b457; }
+
+.s-hide { display: none !important; }
+
+/* JAN検索の結果 */
+.s-lookup {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-2);
+  max-height: 290px;
+  overflow-y: auto;
+  margin-bottom: 13px;
+}
+.s-lookup-item {
+  display: flex;
+  gap: 10px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  align-items: center;
+}
+.s-lookup-item:last-child { border-bottom: none; }
+.s-lookup-item:hover { background: var(--panel); }
+.s-lookup-item img { width: 42px; height: 42px; object-fit: contain; border-radius: 5px; flex: 0 0 42px; background:#fff; }
+.s-lookup-item .t { font-size: 12px; line-height: 1.45; }
+.s-lookup-item .m { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* 一覧 */
+.s-list { display: flex; flex-direction: column; gap: 10px; }
+.s-empty { color: var(--muted); font-size: 12.5px; padding: 6px 0; line-height: 1.7; }
+
+.s-watch {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--panel-2);
+}
+.s-watch .wh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.s-watch .wn { font-size: 14px; font-weight: 700; }
+.s-watch .wc { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.7; }
+.s-watch .wb { display: flex; gap: 7px; margin-top: 10px; }
+.s-watch .wb button {
+  font-size: 11.5px;
+  padding: 7px 11px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.s-watch .wb button.del { color: var(--down); }
+
+/* 見つかった商品 */
+.s-hit {
+  display: flex;
+  gap: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px;
+  background: var(--panel-2);
+}
+.s-hit.check { border-color: #d6a23a; }
+.s-hit img { width: 62px; height: 62px; object-fit: contain; border-radius: 6px; flex: 0 0 62px; background: #fff; }
+.s-hit .hb { flex: 1; min-width: 0; }
+.s-hit .hn { font-size: 11px; color: var(--accent); font-weight: 700; }
+.s-hit .ht {
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 3px 0 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.s-hit .hp { font-size: 13px; font-weight: 700; }
+.s-hit .hprofit { color: var(--up); }
+.s-hit .hmeta { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+.s-hit a { color: var(--accent); font-size: 12px; text-decoration: none; }
+.s-hit .warnline { color: #e8b457; font-size: 11px; margin-top: 5px; line-height: 1.6; }
+
+.s-note { font-size: 12.5px; line-height: 1.85; }
+.s-note ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.s-note b { color: var(--text); }
+
+/* お試し検索の結果テーブル */
+.s-prev { margin-top: 12px; font-size: 12.5px; }
+.s-prev .sum {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  line-height: 1.85;
+}
+.s-prev .cand {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 2px;
+  line-height: 1.55;
+}
+.s-prev .cand:last-child { border-bottom: none; }

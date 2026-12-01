@@ -6,3 +6,9 @@ server.log
 __pycache__/
 *.pyc
 .DS_Store
+
+# 転売ウォッチのデータ（端末ごとの設定・履歴なので上げない）
+sedori_watches.json
+sedori_seen.json
+sedori_hits.json
+*.json.tmp
