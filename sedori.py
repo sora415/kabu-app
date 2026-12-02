@@ -29,9 +29,8 @@ JST = timezone(timedelta(hours=9))
 YAHOO_URL = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch"
 RAKUTEN_URL = "https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601"
 
-# APIキー（Renderの環境変数に入れる。無料で取得できます）
-YAHOO_APPID = os.environ.get("YAHOO_APPID", "").strip()
-RAKUTEN_APPID = os.environ.get("RAKUTEN_APPID", "").strip()
+# APIキーの置き場所（設定ファイルは画面から保存できる）
+CONFIG_FILE = os.path.join(BASE_DIR, "sedori_config.json")
 
 WATCH_FILE = os.path.join(BASE_DIR, "sedori_watches.json")
 SEEN_FILE = os.path.join(BASE_DIR, "sedori_seen.json")
@@ -95,6 +94,64 @@ GENRES = {
 }
 
 _file_lock = threading.Lock()
+
+
+def _config():
+    d = _load_json(CONFIG_FILE, {})
+    return d if isinstance(d, dict) else {}
+
+
+def yahoo_appid():
+    """Yahoo!のアプリケーションID。環境変数が優先、なければ画面で保存した値。"""
+    return (os.environ.get("YAHOO_APPID") or _config().get("yahoo_appid") or "").strip()
+
+
+def rakuten_appid():
+    """楽天のアプリID。環境変数が優先、なければ画面で保存した値。"""
+    return (os.environ.get("RAKUTEN_APPID") or _config().get("rakuten_appid") or "").strip()
+
+
+def _mask(key):
+    """キーの一部だけを見せる（画面に全部は出さない）。"""
+    if not key:
+        return ""
+    return (key[:6] + "…" + key[-4:]) if len(key) > 14 else "設定済み"
+
+
+def key_status():
+    y, r = yahoo_appid(), rakuten_appid()
+    return {
+        "yahoo_ready": bool(y),
+        "rakuten_ready": bool(r),
+        "yahoo_masked": _mask(y),
+        "rakuten_masked": _mask(r),
+        "yahoo_from_env": bool((os.environ.get("YAHOO_APPID") or "").strip()),
+        "rakuten_from_env": bool((os.environ.get("RAKUTEN_APPID") or "").strip()),
+    }
+
+
+def save_keys(yahoo=None, rakuten=None):
+    """画面から入力されたAPIキーをファイルに保存する。空文字なら削除。"""
+    with _file_lock:
+        c = _load_json(CONFIG_FILE, {})
+        if not isinstance(c, dict):
+            c = {}
+        if yahoo is not None:
+            y = str(yahoo).strip()
+            if y:
+                c["yahoo_appid"] = y
+            else:
+                c.pop("yahoo_appid", None)
+        if rakuten is not None:
+            r = str(rakuten).strip()
+            if r:
+                c["rakuten_appid"] = r
+            else:
+                c.pop("rakuten_appid", None)
+        _save_json(CONFIG_FILE, c)
+    return key_status()
+
+
 _call_lock = threading.Lock()
 _last_call = {}
 
@@ -173,10 +230,11 @@ def _as_int(v, default=0):
 def yahoo_search(keyword="", jan="", price_to=None, condition="any",
                  results=30, cheapest_first=True, price_from=None):
     """Yahoo!ショッピングを検索して、共通形式の商品リストを返す。"""
-    if not YAHOO_APPID:
-        return [], "Yahoo!のAPIキー(YAHOO_APPID)が未設定です"
+    appid = yahoo_appid()
+    if not appid:
+        return [], "Yahoo!のアプリケーションIDが未設定です（画面の⚙️設定から入力できます）"
     params = {
-        "appid": YAHOO_APPID,
+        "appid": appid,
         "results": max(1, min(int(results), 50)),
         "in_stock": "true",
         "sort": "+price" if cheapest_first else "-score",
@@ -226,13 +284,14 @@ def yahoo_search(keyword="", jan="", price_to=None, condition="any",
 def rakuten_search(keyword="", jan="", price_to=None, exclude=None,
                    results=30, cheapest_first=True, price_from=None):
     """楽天市場を検索して、共通形式の商品リストを返す。"""
-    if not RAKUTEN_APPID:
-        return [], "楽天のAPIキー(RAKUTEN_APPID)が未設定です"
+    appid = rakuten_appid()
+    if not appid:
+        return [], "楽天のアプリIDが未設定です（任意。無くてもYahoo!だけで動きます）"
     q = jan or keyword
     if not q:
         return [], "キーワードかJANコードが必要です"
     params = {
-        "applicationId": RAKUTEN_APPID,
+        "applicationId": appid,
         "format": "json",
         "keyword": q,
         "hits": max(1, min(int(results), 30)),
@@ -713,13 +772,13 @@ def check_watches(notify=None):
 
 def status():
     """APIキーの設定状況などを返す（画面の案内に使う）。"""
-    return {
-        "yahoo_ready": bool(YAHOO_APPID),
-        "rakuten_ready": bool(RAKUTEN_APPID),
+    st = key_status()
+    st.update({
         "genres": {k: {"label": v["label"], "ship": v["ship"],
                        "exclude": list(dict.fromkeys(COMMON_EXCLUDE + v["exclude"]))}
                    for k, v in GENRES.items()},
         "common_exclude": COMMON_EXCLUDE,
         "default_fee_pct": DEFAULT_FEE_PCT,
         "watches": len(load_watches()),
-    }
+    })
+    return st

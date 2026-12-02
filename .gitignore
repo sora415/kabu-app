@@ -8,6 +8,7 @@ __pycache__/
 .DS_Store
 
 # 転売ウォッチのデータ（端末ごとの設定・履歴なので上げない）
+sedori_config.json
 sedori_watches.json
 sedori_seen.json
 sedori_hits.json

@@ -31,6 +31,29 @@
       <div id="statusHint" class="s-hint"></div>
     </section>
 
+    <!-- ①-2 APIキーの設定（環境変数なしで入れられる） -->
+    <details class="s-card" id="cfgCard">
+      <summary class="s-h2" style="cursor:pointer">⚙️ APIキーの設定 <span id="cfgState" class="s-count"></span></summary>
+      <p class="s-hint" style="margin-top:10px">
+        Yahoo!のアプリケーションIDを入れるだけで商品検索が使えます。<b>環境変数の設定は不要です。</b><br>
+        まだ持っていない人 →
+        <a href="https://e.developer.yahoo.co.jp/dashboard/" target="_blank" rel="noopener">取得ページを開く（無料）</a>
+      </p>
+      <div class="s-field">
+        <label for="c_yahoo">Yahoo! アプリケーションID <span class="s-req">必須</span></label>
+        <input id="c_yahoo" type="password" autocomplete="off" spellcheck="false" placeholder="dj00aiZpPX… を貼り付け" />
+      </div>
+      <div class="s-field">
+        <label for="c_rakuten">楽天 アプリID（任意・無くても動きます）</label>
+        <input id="c_rakuten" type="password" autocomplete="off" spellcheck="false" placeholder="空欄でOK" />
+      </div>
+      <div class="s-btnrow">
+        <button id="cfgSave" class="s-primary">💾 キーを保存</button>
+      </div>
+      <div id="cfgMsg" class="s-msg s-hide"></div>
+      <p class="s-hint">保存先はサーバー内の <code>sedori_config.json</code> です。Gitには上がりません。</p>
+    </details>
+
     <!-- ② 監視する商品を追加 -->
     <section class="s-card">
       <h2 class="s-h2">➕ 監視する商品を追加</h2>

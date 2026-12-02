@@ -52,13 +52,10 @@ async function loadStatus() {
   const lines = [];
   lines.push(`巡回: <b>${STATUS.interval_min}分ごと</b>　監視中: <b>${STATUS.watches}件</b>`);
 
-  const missing = [];
-  if (!STATUS.yahoo_ready) missing.push("YAHOO_APPID");
-  if (!STATUS.rakuten_ready) missing.push("RAKUTEN_APPID");
-  if (missing.length === 2) {
-    lines.push(`⚠️ APIキーが未設定です（${missing.join(" / ")}）。検索できません。`);
-  } else if (missing.length === 1) {
-    lines.push(`Yahoo!ショッピングのみ検索中（${missing[0]} が未設定）`);
+  if (!STATUS.yahoo_ready) {
+    lines.push("⚠️ まだ検索できません。下の<b>⚙️ APIキーの設定</b>を開いて、Yahoo!のアプリケーションIDを入れてください。");
+  } else if (!STATUS.rakuten_ready) {
+    lines.push("✅ Yahoo!ショッピングを検索します（楽天IDは未設定・任意なのでこのままでOK）");
   } else {
     lines.push("✅ Yahoo!ショッピング＋楽天市場を検索します");
   }
@@ -66,6 +63,59 @@ async function loadStatus() {
     ? `通知: 準備OK（登録済み ${STATUS.subscribers} 台）`
     : "通知: サーバー側のVAPIDキーが未設定です");
   $("statusText").innerHTML = lines.join("<br>");
+}
+
+/* ------------------------------------------------------------------ */
+/* APIキーの設定                                                       */
+/* ------------------------------------------------------------------ */
+async function loadConfig(initial) {
+  let c;
+  try { c = await api("/api/sedori/config"); } catch (e) { return; }
+  const parts = [];
+  const label = (name, ready, masked, fromEnv) => {
+    if (!ready) return name + " 未設定";
+    const detail = [masked === "設定済み" ? "" : masked, fromEnv ? "環境変数" : ""]
+      .filter(Boolean).join(" / ");
+    return name + " 設定済み" + (detail ? `（${detail}）` : "");
+  };
+  parts.push(label("Yahoo!", c.yahoo_ready, esc(c.yahoo_masked), c.yahoo_from_env));
+  if (c.rakuten_ready) parts.push(label("楽天", true, esc(c.rakuten_masked), c.rakuten_from_env));
+  $("cfgState").textContent = "— " + parts.join(" ／ ");
+  /* 最初の表示のときだけ開閉を決める。
+     保存直後に畳むと「保存しました」が隠れてしまうため。 */
+  if (initial) $("cfgCard").open = !c.yahoo_ready;
+  if (c.yahoo_from_env) {
+    $("c_yahoo").disabled = true;
+    $("c_yahoo").placeholder = "環境変数 YAHOO_APPID が優先されています";
+  }
+}
+
+async function saveConfig() {
+  const y = $("c_yahoo").value.trim();
+  const r = $("c_rakuten").value.trim();
+  if (!y && !r) {
+    showMsg($("cfgMsg"), "入力してから保存してください。", "err");
+    return;
+  }
+  $("cfgSave").disabled = true;
+  try {
+    const body = {};
+    if (y) body.yahoo_appid = y;
+    if (r) body.rakuten_appid = r;
+    await api("/api/sedori/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    $("c_yahoo").value = "";
+    $("c_rakuten").value = "";
+    showMsg($("cfgMsg"), "✅ 保存しました。そのまま検索できます。", "ok");
+    await Promise.all([loadConfig(false), loadStatus()]);
+  } catch (e) {
+    showMsg($("cfgMsg"), "❌ " + esc(e.message), "err");
+  } finally {
+    $("cfgSave").disabled = false;
+  }
 }
 
 function applyGenre() {
@@ -453,6 +503,7 @@ async function enablePush() {
 /* ------------------------------------------------------------------ */
 /* 起動                                                               */
 /* ------------------------------------------------------------------ */
+$("cfgSave").addEventListener("click", saveConfig);
 $("f_genre").addEventListener("change", applyGenre);
 $("lookupBtn").addEventListener("click", lookupJan);
 $("previewBtn").addEventListener("click", preview);
@@ -467,5 +518,5 @@ $("clearHitsBtn").addEventListener("click", async () => {
 
 (async function init() {
   await loadStatus();
-  await Promise.all([loadWatches(), loadHits()]);
+  await Promise.all([loadConfig(true), loadWatches(), loadHits()]);
 })();

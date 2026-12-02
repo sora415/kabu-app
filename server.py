@@ -352,6 +352,18 @@ def push_background_loop():
             print("定期チェック失敗:", e)
 
 
+def start_background_jobs():
+    """定期チェックのスレッドを起動する。server.py からも desktop.py からも呼ぶ。"""
+    started = []
+    if PUSH_AVAILABLE and VAPID:
+        threading.Thread(target=push_background_loop, daemon=True).start()
+        started.append("株レーティング通知")
+    if sedori is not None:
+        threading.Thread(target=sedori_background_loop, daemon=True).start()
+        started.append("転売ウォッチ巡回")
+    return started
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -1044,6 +1056,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(st)
             return
 
+        if path == "/api/sedori/config":
+            # APIキーの設定状況（キー本体は一部しか返さない）
+            self.send_json(sedori.key_status())
+            return
+
         if path == "/api/sedori/watches":
             self.send_json({"watches": sedori.load_watches()})
             return
@@ -1103,6 +1120,22 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({"ok": True, "removed": removed})
             return
 
+        if path == "/api/sedori/config":
+            # 画面から入力されたAPIキーを保存する
+            body = self.read_json_body()
+            y = body.get("yahoo_appid")
+            r = body.get("rakuten_appid")
+            if y is None and r is None:
+                self.send_json({"error": "保存する項目がありません"}, 400)
+                return
+            try:
+                st = sedori.save_keys(yahoo=y, rakuten=r)
+            except Exception as e:
+                self.send_json({"error": f"保存に失敗しました: {e}"}, 500)
+                return
+            self.send_json({"ok": True, **st})
+            return
+
         if path == "/api/sedori/hits/clear":
             sedori.clear_hits()
             self.send_json({"ok": True})
@@ -1160,18 +1193,15 @@ if __name__ == "__main__":
     print("止めるには Ctrl+C を押してください")
     if PUSH_AVAILABLE and VAPID:
         print("  通知(Web Push): 有効")
-        threading.Thread(target=push_background_loop, daemon=True).start()
     else:
         print("  通知(Web Push): 無効（pywebpush未インストール）")
     if sedori is not None:
-        st = sedori.status()
-        keys = []
-        if not st["yahoo_ready"]:
-            keys.append("YAHOO_APPID")
-        if not st["rakuten_ready"]:
-            keys.append("RAKUTEN_APPID")
-        note = f"（APIキー未設定: {', '.join(keys)}）" if keys else ""
+        ks = sedori.key_status()
+        if ks["yahoo_ready"]:
+            note = "" if ks["rakuten_ready"] else "（楽天IDは未設定・任意）"
+        else:
+            note = "← 画面の⚙️設定からアプリケーションIDを入れてください"
         print(f"  転売ウォッチ: http://localhost:{PORT}/sedori.html"
               f" / {max(1, round(SEDORI_INTERVAL / 60))}分ごとに巡回 {note}")
-        threading.Thread(target=sedori_background_loop, daemon=True).start()
+    start_background_jobs()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

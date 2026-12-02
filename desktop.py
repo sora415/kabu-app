@@ -17,6 +17,13 @@ def start_background_server():
     # ポート0 = 空いているポートを自動で確保（他アプリと衝突しない）
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    # 株レーティング通知と転売ウォッチの定期巡回も動かす
+    try:
+        jobs = server.start_background_jobs()
+        if jobs:
+            print("定期チェックを開始:", "、".join(jobs))
+    except Exception as e:
+        print("定期チェックを開始できませんでした:", e)
     return httpd.server_address[1]
 
 
