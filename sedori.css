@@ -241,3 +241,13 @@
   line-height: 1.55;
 }
 .s-prev .cand:last-child { border-bottom: none; }
+
+/* ---- ページ監視（watch.html）で使う追加分 ---- */
+.s-watch .wc a { color: var(--accent); text-decoration: none; }
+.s-watch .wc a:hover { text-decoration: underline; }
+.s-msg a { color: var(--accent); }
+.s-msg ul { margin: 4px 0; }
+.s-msg ol { margin: 4px 0; }
+.s-hint ol { line-height: 1.9; }
+.s-hint code { font-size: 11.5px; }
+.s-btnrow button { flex: 1 1 auto; }

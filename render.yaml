@@ -29,3 +29,11 @@ services:
       # 何秒ごとに商品を探しにいくか（600秒＝10分）
       - key: SEDORI_INTERVAL
         value: "600"
+      # --- ページ監視（在庫復活・抽選受付・値下がり）---
+      # DISCORD_WEBHOOK : Discordのウェブフック URL（通知先・推奨）
+      #                   取り方は ページ監視-セットアップ.md の「2.」
+      - key: DISCORD_WEBHOOK
+        sync: false
+      # 何秒ごとに「確認する時間が来たページ」を見回るか（300秒＝5分）
+      - key: WATCH_INTERVAL
+        value: "300"

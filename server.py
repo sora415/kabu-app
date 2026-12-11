@@ -47,6 +47,21 @@ try:
 except Exception as _e:
     sedori = None
     print("転売ウォッチを読み込めませんでした:", _e)
+
+# ---- ページ監視（在庫復活・抽選受付・値下がり）----
+WATCH_INTERVAL = int(os.environ.get("WATCH_INTERVAL", "300"))  # 秒（既定5分ごとに「期限が来たもの」だけ確認）
+try:
+    import watcher
+except Exception as _e:
+    watcher = None
+    print("ページ監視を読み込めませんでした:", _e)
+
+# ---- Discord通知 ----
+try:
+    import notify as notifier
+except Exception as _e:
+    notifier = None
+    print("Discord通知を読み込めませんでした:", _e)
 TARGET_THRESHOLD = 0.005  # 目標株価がこの割合(0.5%)以上動いたら通知
 _push_lock = threading.Lock()
 
@@ -306,6 +321,41 @@ def check_ratings():
     return {"checked": len(all_syms), "sent": sent}
 
 
+def discord_url():
+    """Discord の Webhook URL（環境変数 or 画面で保存した値）。"""
+    if sedori is None:
+        return os.environ.get("DISCORD_WEBHOOK", "").strip()
+    try:
+        return sedori.discord_webhook()
+    except Exception:
+        return ""
+
+
+def notify_discord(payload):
+    """1通を Discord に送る。送れたら True。"""
+    hook = discord_url()
+    if not hook or notifier is None:
+        return False
+    kind = payload.get("kind") or ("sedori" if str(payload.get("tag", "")).startswith("sedori") else "news")
+    ok, err = notifier.send_discord(
+        hook,
+        payload.get("title", "通知"),
+        payload.get("body", ""),
+        link=payload.get("link"),
+        kind=kind,
+    )
+    if not ok and err:
+        print("[Discord]", err)
+    return ok
+
+
+def notify_everywhere(payload):
+    """スマホのプッシュ通知と Discord の両方に送る。どちらか届けば True。"""
+    sent_push = sedori_notify_all(payload)
+    sent_discord = notify_discord(payload)
+    return bool(sent_push or sent_discord)
+
+
 def sedori_notify_all(payload):
     """転売ウォッチの通知を、購読している全端末に送る。"""
     if not (PUSH_AVAILABLE and VAPID):
@@ -335,11 +385,23 @@ def sedori_background_loop():
     while True:
         time.sleep(SEDORI_INTERVAL)
         try:
-            r = sedori.check_watches(notify=sedori_notify_all)
+            r = sedori.check_watches(notify=notify_everywhere)
             if r.get("found"):
                 print(f"[転売ウォッチ] 新規{r['found']}件 / 通知{r['sent']}通")
         except Exception as e:
             print("[転売ウォッチ] 定期巡回に失敗:", e)
+
+
+def watch_background_loop():
+    """ページ監視を定期的に確認する（サーバーが起きている間だけ動く）。"""
+    while True:
+        time.sleep(WATCH_INTERVAL)
+        try:
+            r = watcher.check_all(notify=notify_everywhere)
+            if r.get("found"):
+                print(f"[ページ監視] 新着{r['found']}件 / 通知{r['sent']}通")
+        except Exception as e:
+            print("[ページ監視] 定期巡回に失敗:", e)
 
 
 def push_background_loop():
@@ -361,6 +423,9 @@ def start_background_jobs():
     if sedori is not None:
         threading.Thread(target=sedori_background_loop, daemon=True).start()
         started.append("転売ウォッチ巡回")
+    if watcher is not None:
+        threading.Thread(target=watch_background_loop, daemon=True).start()
+        started.append("ページ監視巡回")
     return started
 
 
@@ -427,11 +492,37 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             self.send_json(check_ratings())
             return
+        if parsed.path == "/api/check-all":
+            # 外部cron用のまとめ窓口。これ1本で「サーバーを起こす」＋
+            # 「転売ウォッチ」＋「ページ監視」の両方を実行する。
+            q = parse_qs(parsed.query)
+            if CHECK_TOKEN and (q.get("token") or [""])[0] != CHECK_TOKEN:
+                self.send_json({"error": "forbidden"}, 403)
+                return
+            out = {}
+            if sedori is not None:
+                try:
+                    out["sedori"] = sedori.check_watches(notify=notify_everywhere)
+                except Exception as e:
+                    out["sedori"] = {"error": str(e)}
+            if watcher is not None:
+                try:
+                    out["watch"] = watcher.check_all(notify=notify_everywhere)
+                except Exception as e:
+                    out["watch"] = {"error": str(e)}
+            self.send_json(out)
+            return
         if parsed.path.startswith("/api/sedori/"):
             if sedori is None:
                 self.send_json({"error": "転売ウォッチ機能が読み込めませんでした"}, 500)
                 return
             self.handle_sedori_get(parsed.path, parse_qs(parsed.query))
+            return
+        if parsed.path.startswith("/api/watch/"):
+            if watcher is None:
+                self.send_json({"error": "ページ監視機能が読み込めませんでした"}, 500)
+                return
+            self.handle_watch_get(parsed.path, parse_qs(parsed.query))
             return
         super().do_GET()
 
@@ -451,6 +542,12 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({"error": "転売ウォッチ機能が読み込めませんでした"}, 500)
                 return
             self.handle_sedori_post(parsed.path)
+            return
+        if parsed.path.startswith("/api/watch/"):
+            if watcher is None:
+                self.send_json({"error": "ページ監視機能が読み込めませんでした"}, 500)
+                return
+            self.handle_watch_post(parsed.path)
             return
         self.send_json({"error": "not found"}, 404)
 
@@ -1045,6 +1142,99 @@ class Handler(SimpleHTTPRequestHandler):
             return {"error": "データ形式が想定外でした", "symbol": symbol}
 
     # ------------------------------------------------------------------
+    # ページ監視（在庫復活・抽選受付・値下がり）
+    # ------------------------------------------------------------------
+    def handle_watch_get(self, path, query):
+        if path == "/api/watch/status":
+            st = watcher.status()
+            st["loop_min"] = max(1, round(WATCH_INTERVAL / 60))
+            st["push_ready"] = bool(PUSH_AVAILABLE and VAPID)
+            st["discord_ready"] = bool(discord_url())
+            self.send_json(st)
+            return
+
+        if path == "/api/watch/list":
+            self.send_json({"watches": watcher.load_watches()})
+            return
+
+        if path == "/api/watch/hits":
+            self.send_json({"hits": watcher.load_hits()})
+            return
+
+        if path == "/api/watch/check":
+            # 外部cron用（CHECK_TOKENを設定している場合はトークン必須）
+            if CHECK_TOKEN and (query.get("token") or [""])[0] != CHECK_TOKEN:
+                self.send_json({"error": "forbidden"}, 403)
+                return
+            force = (query.get("force") or [""])[0] == "1"
+            self.send_json(watcher.check_all(notify=notify_everywhere, force=force))
+            return
+
+        self.send_json({"error": "not found"}, 404)
+
+    def handle_watch_post(self, path):
+        if path == "/api/watch/save":
+            body = self.read_json_body()
+            try:
+                w = watcher.upsert_watch(body.get("watch") or body)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, 400)
+                return
+            except Exception as e:
+                self.send_json({"error": f"保存に失敗しました: {e}"}, 500)
+                return
+            self.send_json({"ok": True, "watch": w})
+            return
+
+        if path == "/api/watch/delete":
+            body = self.read_json_body()
+            self.send_json({"ok": True, "removed": watcher.delete_watch(body.get("id") or "")})
+            return
+
+        if path == "/api/watch/toggle":
+            body = self.read_json_body()
+            ok = watcher.set_enabled(body.get("id") or "", bool(body.get("enabled")))
+            self.send_json({"ok": ok})
+            return
+
+        if path == "/api/watch/test":
+            # 保存せずに「今このページはこう見えている」を確認する
+            body = self.read_json_body()
+            try:
+                self.send_json(watcher.test_watch(body.get("watch") or body))
+            except Exception as e:
+                self.send_json({"error": f"確認できませんでした: {e}"}, 400)
+            return
+
+        if path == "/api/watch/check":
+            # 画面の「今すぐ確認」ボタン用（間隔を無視して全部見る）
+            self.send_json(watcher.check_all(notify=notify_everywhere, force=True))
+            return
+
+        if path == "/api/watch/hits/clear":
+            watcher.clear_hits()
+            self.send_json({"ok": True})
+            return
+
+        if path == "/api/watch/discord-test":
+            # Discord に1通テスト送信する
+            hook = discord_url()
+            if not hook:
+                self.send_json({"error": "Discord の Webhook URL がまだ設定されていません"}, 400)
+                return
+            if notifier is None:
+                self.send_json({"error": "Discord通知の読み込みに失敗しています"}, 500)
+                return
+            ok, err = notifier.send_discord(
+                hook, "✅ テスト通知",
+                "この文章が Discord に出ていれば設定は成功です。\n在庫復活・抽選の受付開始・値下がりをここに通知します。",
+                kind="test")
+            self.send_json({"ok": ok, "error": err} , 200 if ok else 400)
+            return
+
+        self.send_json({"error": "not found"}, 404)
+
+    # ------------------------------------------------------------------
     # 転売（せどり）ウォッチ
     # ------------------------------------------------------------------
     def handle_sedori_get(self, path, query):
@@ -1095,7 +1285,7 @@ class Handler(SimpleHTTPRequestHandler):
             if CHECK_TOKEN and (query.get("token") or [""])[0] != CHECK_TOKEN:
                 self.send_json({"error": "forbidden"}, 403)
                 return
-            self.send_json(sedori.check_watches(notify=sedori_notify_all))
+            self.send_json(sedori.check_watches(notify=notify_everywhere))
             return
 
         self.send_json({"error": "not found"}, 404)
@@ -1125,11 +1315,15 @@ class Handler(SimpleHTTPRequestHandler):
             body = self.read_json_body()
             y = body.get("yahoo_appid")
             r = body.get("rakuten_appid")
-            if y is None and r is None:
+            d = body.get("discord_webhook")
+            if y is None and r is None and d is None:
                 self.send_json({"error": "保存する項目がありません"}, 400)
                 return
             try:
-                st = sedori.save_keys(yahoo=y, rakuten=r)
+                st = sedori.save_keys(yahoo=y, rakuten=r, discord=d)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, 400)
+                return
             except Exception as e:
                 self.send_json({"error": f"保存に失敗しました: {e}"}, 500)
                 return
@@ -1143,7 +1337,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         if path == "/api/sedori/check":
             # 画面の「今すぐ探す」ボタン用
-            self.send_json(sedori.check_watches(notify=sedori_notify_all))
+            self.send_json(sedori.check_watches(notify=notify_everywhere))
             return
 
         if path == "/api/sedori/subscribe":
@@ -1201,6 +1395,7 @@ if __name__ == "__main__":
             note = "" if ks["rakuten_ready"] else "（楽天IDは未設定・任意）"
         else:
             note = "← 画面の⚙️設定からアプリケーションIDを入れてください"
+        print(f"  ページ監視  : http://localhost:{PORT}/watch.html")
         print(f"  転売ウォッチ: http://localhost:{PORT}/sedori.html"
               f" / {max(1, round(SEDORI_INTERVAL / 60))}分ごとに巡回 {note}")
     start_background_jobs()

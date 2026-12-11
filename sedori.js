@@ -80,6 +80,7 @@ async function loadConfig(initial) {
   };
   parts.push(label("Yahoo!", c.yahoo_ready, esc(c.yahoo_masked), c.yahoo_from_env));
   if (c.rakuten_ready) parts.push(label("楽天", true, esc(c.rakuten_masked), c.rakuten_from_env));
+  if (c.discord_ready) parts.push(label("Discord", true, esc(c.discord_masked), c.discord_from_env));
   $("cfgState").textContent = "— " + parts.join(" ／ ");
   /* 最初の表示のときだけ開閉を決める。
      保存直後に畳むと「保存しました」が隠れてしまうため。 */
@@ -88,12 +89,19 @@ async function loadConfig(initial) {
     $("c_yahoo").disabled = true;
     $("c_yahoo").placeholder = "環境変数 YAHOO_APPID が優先されています";
   }
+  if (c.discord_from_env) {
+    $("c_discord").disabled = true;
+    $("c_discord").placeholder = "環境変数 DISCORD_WEBHOOK が優先されています";
+  } else if (c.discord_ready) {
+    $("c_discord").placeholder = "設定済み（変えるときだけ入力）";
+  }
 }
 
 async function saveConfig() {
   const y = $("c_yahoo").value.trim();
   const r = $("c_rakuten").value.trim();
-  if (!y && !r) {
+  const d = $("c_discord").value.trim();
+  if (!y && !r && !d) {
     showMsg($("cfgMsg"), "入力してから保存してください。", "err");
     return;
   }
@@ -102,6 +110,7 @@ async function saveConfig() {
     const body = {};
     if (y) body.yahoo_appid = y;
     if (r) body.rakuten_appid = r;
+    if (d) body.discord_webhook = d;
     await api("/api/sedori/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -109,6 +118,7 @@ async function saveConfig() {
     });
     $("c_yahoo").value = "";
     $("c_rakuten").value = "";
+    $("c_discord").value = "";
     showMsg($("cfgMsg"), "✅ 保存しました。そのまま検索できます。", "ok");
     await Promise.all([loadConfig(false), loadStatus()]);
   } catch (e) {

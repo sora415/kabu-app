@@ -9,13 +9,14 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
   <link rel="stylesheet" href="style.css?v=20260706a" />
-  <link rel="stylesheet" href="sedori.css?v=1" />
+  <link rel="stylesheet" href="sedori.css?v=3" />
 </head>
 <body>
   <header class="topbar">
     <h1>🔔 転売ウォッチ</h1>
     <div class="refresh-area">
-      <a class="s-link" href="index.html">📊 株アプリへ</a>
+      <a class="s-link" href="watch.html">👀 ページ監視</a>
+      <a class="s-link" href="index.html">📊 株アプリ</a>
     </div>
   </header>
 
@@ -46,6 +47,11 @@
       <div class="s-field">
         <label for="c_rakuten">楽天 アプリID（任意・無くても動きます）</label>
         <input id="c_rakuten" type="password" autocomplete="off" spellcheck="false" placeholder="空欄でOK" />
+      </div>
+      <div class="s-field">
+        <label for="c_discord">Discord ウェブフックURL（任意・通知が確実に届きます）</label>
+        <input id="c_discord" type="password" autocomplete="off" spellcheck="false"
+               placeholder="https://discord.com/api/webhooks/… ／ 設定は👀ページ監視の画面に手順あり" />
       </div>
       <div class="s-btnrow">
         <button id="cfgSave" class="s-primary">💾 キーを保存</button>

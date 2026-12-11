@@ -111,6 +111,11 @@ def rakuten_appid():
     return (os.environ.get("RAKUTEN_APPID") or _config().get("rakuten_appid") or "").strip()
 
 
+def discord_webhook():
+    """Discord の Webhook URL。環境変数が優先、なければ画面で保存した値。"""
+    return (os.environ.get("DISCORD_WEBHOOK") or _config().get("discord_webhook") or "").strip()
+
+
 def _mask(key):
     """キーの一部だけを見せる（画面に全部は出さない）。"""
     if not key:
@@ -119,18 +124,21 @@ def _mask(key):
 
 
 def key_status():
-    y, r = yahoo_appid(), rakuten_appid()
+    y, r, d = yahoo_appid(), rakuten_appid(), discord_webhook()
     return {
         "yahoo_ready": bool(y),
         "rakuten_ready": bool(r),
+        "discord_ready": bool(d),
         "yahoo_masked": _mask(y),
         "rakuten_masked": _mask(r),
+        "discord_masked": ("…/" + d.rsplit("/", 1)[-1][-6:]) if d else "",
         "yahoo_from_env": bool((os.environ.get("YAHOO_APPID") or "").strip()),
         "rakuten_from_env": bool((os.environ.get("RAKUTEN_APPID") or "").strip()),
+        "discord_from_env": bool((os.environ.get("DISCORD_WEBHOOK") or "").strip()),
     }
 
 
-def save_keys(yahoo=None, rakuten=None):
+def save_keys(yahoo=None, rakuten=None, discord=None):
     """画面から入力されたAPIキーをファイルに保存する。空文字なら削除。"""
     with _file_lock:
         c = _load_json(CONFIG_FILE, {})
@@ -148,6 +156,14 @@ def save_keys(yahoo=None, rakuten=None):
                 c["rakuten_appid"] = r
             else:
                 c.pop("rakuten_appid", None)
+        if discord is not None:
+            d = str(discord).strip()
+            if d:
+                if "/api/webhooks/" not in d:
+                    raise ValueError("Discord の Webhook URL は https://discord.com/api/webhooks/… の形です")
+                c["discord_webhook"] = d
+            else:
+                c.pop("discord_webhook", None)
         _save_json(CONFIG_FILE, c)
     return key_status()
 
