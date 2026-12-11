@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="イマドリ" />
+  <meta name="theme-color" content="#11100f" />
+  <title>イマドリ － 1日1回、今のじぶん</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+
+<!-- ============================ はじめの設定 ============================ -->
+<section id="setup" class="screen setup">
+  <div class="setup-inner">
+    <div class="logo-big" aria-hidden="true">
+      <span class="logo-dot"></span>イマドリ
+    </div>
+    <p class="lead">
+      1日1回、いつ来るか分からない「モーメント」が開きます。<br />
+      そこから<b>2分</b>以内に、外カメラ＋自撮りで“今”を投稿。<br />
+      自分が投稿するまで、友だちの投稿は見えません。
+    </p>
+
+    <label class="field">
+      <span>なまえ（友だちに表示されます）</span>
+      <input id="nickInput" type="text" maxlength="16" placeholder="例：そら" autocomplete="nickname" />
+    </label>
+
+    <div class="setup-actions">
+      <button id="createRoomBtn" class="primary big">新しいルームを作る</button>
+      <div class="or">または</div>
+      <div class="join-row">
+        <input id="roomInput" type="text" maxlength="6" placeholder="ルームコード" autocapitalize="characters" autocomplete="off" />
+        <button id="joinRoomBtn" class="ghost">参加</button>
+      </div>
+    </div>
+    <p id="setupMsg" class="msg"></p>
+  </div>
+</section>
+
+<!-- ============================ アプリ本体 ============================ -->
+<div id="app" class="screen" hidden>
+
+  <div class="sticky-head">
+  <header class="topbar">
+    <div class="brand"><span class="logo-dot"></span>イマドリ</div>
+    <div class="topbar-right">
+      <button id="roomChip" class="chip" title="ルームコードを友だちに教える">ROOM ——</button>
+      <button id="settingsBtn" class="icon-btn" title="設定">⚙</button>
+    </div>
+  </header>
+
+  <!-- モーメントの状態バー -->
+  <div id="momentBar" class="moment-bar">
+    <div class="moment-main">
+      <span id="momentIcon" class="moment-icon">⏳</span>
+      <div class="moment-text">
+        <div id="momentTitle" class="moment-title">読み込み中…</div>
+        <div id="momentSub" class="moment-sub"></div>
+      </div>
+    </div>
+    <button id="momentAction" class="primary small" hidden>撮る</button>
+  </div>
+  </div>
+
+  <!-- ---------------- フィード ---------------- -->
+  <main id="feedView" class="view">
+    <div id="lockNote" class="lock-note" hidden>
+      <span class="lock-emoji">🔒</span>
+      <div>
+        <b>自分が投稿すると、みんなの投稿が見られます</b>
+        <div class="sub" id="lockCount"></div>
+      </div>
+    </div>
+    <div id="feed" class="feed"></div>
+    <div id="feedEmpty" class="empty" hidden>
+      <div class="empty-emoji">🫥</div>
+      <p>まだ今日の投稿はありません。<br />モーメントが開いたら最初の1人になろう。</p>
+    </div>
+  </main>
+
+  <!-- ---------------- 撮影 ---------------- -->
+  <main id="captureView" class="view" hidden>
+    <div class="cap-stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="canvas" hidden></canvas>
+
+      <div id="capPreview" class="cap-preview" hidden>
+        <img id="previewMain" alt="撮った写真" />
+        <img id="previewSelf" class="inset" alt="自撮り" />
+      </div>
+
+      <div id="capBadge" class="cap-badge">外カメラ</div>
+      <div id="capFlash" class="cap-flash"></div>
+      <div id="capTimer" class="cap-timer" hidden></div>
+    </div>
+
+    <div id="capControls" class="cap-controls">
+      <button id="capCancel" class="ghost">やめる</button>
+      <button id="shutter" class="shutter" title="撮影"><span></span></button>
+      <button id="capFlip" class="ghost" title="最初に使うカメラを切り替え">⇄</button>
+    </div>
+
+    <div id="capDone" class="cap-done" hidden>
+      <input id="captionInput" type="text" maxlength="120" placeholder="ひとこと（任意）" />
+      <div class="cap-done-row">
+        <button id="retakeBtn" class="ghost">撮り直す</button>
+        <button id="postBtn" class="primary">投稿する</button>
+      </div>
+      <div id="retakeNote" class="sub center"></div>
+    </div>
+
+    <div id="capFallback" class="cap-fallback" hidden>
+      <p><b>カメラを直接使えませんでした。</b><br />写真を選ぶ方式で投稿できます。</p>
+      <label class="file-btn">① 外カメラの写真
+        <input id="fileMain" type="file" accept="image/*" capture="environment" hidden />
+      </label>
+      <label class="file-btn">② 自撮りの写真
+        <input id="fileSelf" type="file" accept="image/*" capture="user" hidden />
+      </label>
+      <div id="fallbackState" class="sub center"></div>
+    </div>
+
+    <div id="capNotice" class="cap-notice" hidden></div>
+    <p id="capMsg" class="msg center"></p>
+  </main>
+
+  <!-- ---------------- 思い出 ---------------- -->
+  <main id="memView" class="view" hidden>
+    <h2 class="view-title">思い出</h2>
+    <p class="sub center">自分の過去の投稿（最大14日分）</p>
+    <div id="memGrid" class="mem-grid"></div>
+    <div id="memEmpty" class="empty" hidden>
+      <div class="empty-emoji">📭</div>
+      <p>まだ投稿がありません。</p>
+    </div>
+  </main>
+
+  <!-- ---------------- 下のメニュー ---------------- -->
+  <nav class="tabbar">
+    <button class="tab active" data-view="feed"><span>🏠</span>フィード</button>
+    <button class="tab" data-view="capture"><span>📷</span>撮る</button>
+    <button class="tab" data-view="mem"><span>🕰</span>思い出</button>
+  </nav>
+</div>
+
+<!-- ============================ 設定シート ============================ -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h3>設定</h3>
+      <button id="sheetClose" class="icon-btn">✕</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <b>ルームコード</b>
+        <div class="sub">このコードを友だちに教えると同じフィードになります</div>
+      </div>
+      <button id="copyRoom" class="ghost mono">——</button>
+    </div>
+
+    <label class="field">
+      <span>なまえ</span>
+      <input id="nickEdit" type="text" maxlength="16" />
+    </label>
+
+    <div class="sheet-row">
+      <div>
+        <b>モーメントの通知</b>
+        <div class="sub" id="pushState">確認中…</div>
+      </div>
+      <button id="pushBtn" class="ghost">オンにする</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <b>テスト用：いますぐモーメントを開く</b>
+        <div class="sub">本来は1日1回ランダム。動作確認したいときだけ使ってください</div>
+      </div>
+      <button id="demoBtn" class="ghost">今すぐ</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <b>ルームを変える</b>
+        <div class="sub">別のコードに参加しなおします</div>
+      </div>
+      <button id="leaveBtn" class="ghost danger">変更</button>
+    </div>
+
+    <p id="sheetMsg" class="msg"></p>
+    <p class="sub">
+      モーメントは毎日9:00〜22:00のあいだのランダムな時刻に開きます（ルームごとに違います）。
+      投稿は14日で自動的に消えます。
+    </p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>

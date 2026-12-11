@@ -13,3 +13,7 @@ sedori_watches.json
 sedori_seen.json
 sedori_hits.json
 *.json.tmp
+
+# イマドリ（投稿データ・写真は端末/サーバー固有なので上げない）
+imadori_data.json
+imadori_media/

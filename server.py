@@ -47,6 +47,14 @@ try:
 except Exception as _e:
     sedori = None
     print("転売ウォッチを読み込めませんでした:", _e)
+
+# ---- イマドリ（1日1回のリアル投稿アプリ）。読み込めなくても株アプリは動く ----
+IMADORI_INTERVAL = int(os.environ.get("IMADORI_INTERVAL", "30"))  # 秒（モーメント監視の間隔）
+try:
+    import imadori
+except Exception as _e:
+    imadori = None
+    print("イマドリを読み込めませんでした:", _e)
 TARGET_THRESHOLD = 0.005  # 目標株価がこの割合(0.5%)以上動いたら通知
 _push_lock = threading.Lock()
 
@@ -352,6 +360,17 @@ def push_background_loop():
             print("定期チェック失敗:", e)
 
 
+def imadori_background_loop():
+    """イマドリのモーメント時刻になったら、そのルームの購読者へ通知を送る。"""
+    time.sleep(8)
+    while True:
+        try:
+            imadori.notify_moment(send_one_push)
+        except Exception as e:
+            print("イマドリ通知エラー:", e)
+        time.sleep(max(10, IMADORI_INTERVAL))
+
+
 def start_background_jobs():
     """定期チェックのスレッドを起動する。server.py からも desktop.py からも呼ぶ。"""
     started = []
@@ -361,6 +380,9 @@ def start_background_jobs():
     if sedori is not None:
         threading.Thread(target=sedori_background_loop, daemon=True).start()
         started.append("転売ウォッチ巡回")
+    if imadori is not None and PUSH_AVAILABLE and VAPID:
+        threading.Thread(target=imadori_background_loop, daemon=True).start()
+        started.append("イマドリのモーメント通知")
     return started
 
 
@@ -433,6 +455,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             self.handle_sedori_get(parsed.path, parse_qs(parsed.query))
             return
+        if parsed.path.startswith("/api/imadori/"):
+            self.handle_imadori_get(parsed.path, parse_qs(parsed.query))
+            return
         super().do_GET()
 
     def do_POST(self):
@@ -451,6 +476,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({"error": "転売ウォッチ機能が読み込めませんでした"}, 500)
                 return
             self.handle_sedori_post(parsed.path)
+            return
+        if parsed.path.startswith("/api/imadori/"):
+            self.handle_imadori_post(parsed.path)
             return
         self.send_json({"error": "not found"}, 404)
 
@@ -1168,6 +1196,41 @@ class Handler(SimpleHTTPRequestHandler):
 
         self.send_json({"error": "not found"}, 404)
 
+    # ---- イマドリ（1日1回のリアル投稿アプリ）----
+    def handle_imadori_get(self, path, query):
+        if imadori is None:
+            self.send_json({"error": "イマドリ機能が読み込めませんでした"}, 500)
+            return
+        try:
+            status, res = imadori.handle_get(path, query)
+        except Exception as e:
+            self.send_json({"error": "server_error", "message": str(e)}, 500)
+            return
+        if isinstance(res, tuple) and res and res[0] == "jpeg":
+            self.send_bytes(res[1], "image/jpeg", status)
+            return
+        self.send_json(res, status)
+
+    def handle_imadori_post(self, path):
+        if imadori is None:
+            self.send_json({"error": "イマドリ機能が読み込めませんでした"}, 500)
+            return
+        sender = send_one_push if (PUSH_AVAILABLE and VAPID) else None
+        try:
+            status, res = imadori.handle_post(path, self.read_json_body(), push_sender=sender)
+        except Exception as e:
+            self.send_json({"error": "server_error", "message": str(e)}, 500)
+            return
+        self.send_json(res, status)
+
+    def send_bytes(self, data, content_type, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, max-age=86400")
+        self.end_headers()
+        self.wfile.write(data)
+
     def send_json(self, obj, status=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -1203,5 +1266,9 @@ if __name__ == "__main__":
             note = "← 画面の⚙️設定からアプリケーションIDを入れてください"
         print(f"  転売ウォッチ: http://localhost:{PORT}/sedori.html"
               f" / {max(1, round(SEDORI_INTERVAL / 60))}分ごとに巡回 {note}")
+    if imadori is not None:
+        st = imadori.status()
+        print(f"  イマドリ: http://localhost:{PORT}/imadori/"
+              f" （ルーム{st['rooms']}件・通知{st['subs']}件）")
     start_background_jobs()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
