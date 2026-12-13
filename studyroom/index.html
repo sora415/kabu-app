@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>自習室 こもれび｜静かさを、席ごとに。</title>
+<meta name="description" content="私語ゼロ・全席電源とWi-Fi・24時間利用可。ひとりで集中するための自習室「こもれび」。ドロップイン1時間400円から、月額プランは7,800円から。" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:title" content="自習室 こもれび｜静かさを、席ごとに。" />
+<meta property="og:description" content="ひとりで集中するための自習室。私語ゼロ、全席電源・Wi-Fi、24時間利用可。" />
+<meta property="og:type" content="website" />
+<style>
+/* ==========================================================
+   自習室 こもれび ホームページ（見本）
+   このファイル1枚で完結しています。CSSもJSも中に入っています。
+
+   ▼ あとから書き換える場所は「★さしかえ」と書いてあります。
+     検索ボックスで「★さしかえ」と探すと全部見つかります。
+   ========================================================== */
+
+/* ---------- 色と大きさの設定 ---------- */
+:root{
+  --paper:#ffffff;      /* いちばん明るい背景 */
+  --soft:#f5f5f7;       /* 薄いグレーの背景 */
+  --soft2:#fafafa;
+  --ink:#1d1d1f;        /* 本文の文字色 */
+  --sub:#6e6e73;        /* 補足の文字色 */
+  --line:#d2d2d7;       /* 罫線 */
+  --line-soft:#e8e8ed;
+  --navy:#14456f;       /* アクセント（ボタンなど） */
+  --navy-d:#0d304f;
+  --navy-soft:#eef3f8;
+  --link:#0066cc;
+  --gold:#b8894a;       /* 「おすすめ」の印 */
+  --nav-h:54px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,
+              "Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN",
+              "Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  font-size:17px;line-height:1.7;letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit}
+
+/* ---------- 共通の部品 ---------- */
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.narrow{max-width:760px;margin:0 auto;padding:0 24px}
+.sec{padding:clamp(64px,8vw,112px) 0}
+.sec.soft{background:var(--soft)}
+.sec.soft2{background:var(--soft2)}
+.center{text-align:center}
+
+.eyebrow{
+  font-size:14px;font-weight:600;letter-spacing:.14em;
+  color:var(--navy);text-transform:uppercase;margin-bottom:14px;
+}
+.h2{
+  font-size:clamp(28px,4.2vw,46px);font-weight:600;line-height:1.3;
+  letter-spacing:-.018em;margin-bottom:16px;
+}
+.h3{font-size:clamp(19px,2.2vw,22px);font-weight:600;line-height:1.45;letter-spacing:-.01em}
+.lead{
+  font-size:clamp(16px,1.7vw,19px);line-height:1.8;color:var(--sub);
+  max-width:620px;
+}
+.center .lead{margin-left:auto;margin-right:auto}
+.small{font-size:13px;line-height:1.7;color:var(--sub)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  background:var(--navy);color:#fff;border:0;border-radius:980px;
+  padding:14px 30px;font-size:16px;font-weight:500;font-family:inherit;
+  text-decoration:none;cursor:pointer;
+  transition:background .22s var(--ease),transform .22s var(--ease),box-shadow .22s var(--ease);
+  box-shadow:0 2px 10px rgba(20,69,111,.18);
+}
+.btn:hover{background:var(--navy-d);transform:translateY(-1px);box-shadow:0 6px 18px rgba(20,69,111,.26)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--soft);border-color:#b9bcc4}
+.btnrow{display:flex;flex-wrap:wrap;gap:14px}
+.center .btnrow{justify-content:center}
+
+.link{color:var(--link);text-decoration:none;display:inline-flex;align-items:center;gap:.2em}
+.link::after{content:"\203A";font-size:1.15em;line-height:1;transform:translateY(-.05em)}
+.link:hover{text-decoration:underline}
+
+/* ---------- 固定ナビゲーション ---------- */
+.nav{
+  position:sticky;top:0;z-index:900;height:var(--nav-h);
+  background:rgba(255,255,255,.82);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-in{
+  max-width:1120px;margin:0 auto;height:100%;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;white-space:nowrap}
+.brand-mark{width:26px;height:26px;flex:none}
+.brand-txt{display:flex;flex-direction:column;line-height:1.1}
+.brand-txt b{font-size:15px;font-weight:600;letter-spacing:.01em}
+.brand-txt small{font-size:9px;letter-spacing:.18em;color:var(--sub)}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{font-size:13.5px;text-decoration:none;color:var(--ink);opacity:.85;transition:opacity .2s}
+.nav-links a:hover{opacity:1;color:var(--navy)}
+.nav-cta{
+  background:var(--navy);color:#fff!important;opacity:1!important;
+  border-radius:980px;padding:8px 18px;font-size:13px!important;
+  transition:background .2s var(--ease);
+}
+.nav-cta:hover{background:var(--navy-d)}
+.burger{display:none;background:none;border:0;padding:10px;margin-right:-10px;cursor:pointer}
+.burger b{display:block;width:18px;height:1.5px;background:var(--ink);border-radius:2px;
+          transition:transform .3s var(--ease),opacity .2s}
+.burger b+b{margin-top:5px}
+.burger[aria-expanded="true"] b:first-child{transform:translateY(3.2px) rotate(45deg)}
+.burger[aria-expanded="true"] b:last-child{transform:translateY(-3.2px) rotate(-45deg)}
+
+.menu{
+  position:fixed;left:0;right:0;top:var(--nav-h);bottom:0;z-index:899;
+  background:rgba(255,255,255,.98);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  padding:16px 28px 40px;overflow-y:auto;
+  opacity:0;pointer-events:none;transform:translateY(-8px);
+  transition:opacity .3s var(--ease),transform .3s var(--ease);
+}
+.menu.open{opacity:1;pointer-events:auto;transform:none}
+.menu a{display:block;padding:16px 2px;font-size:20px;font-weight:500;
+        text-decoration:none;border-bottom:1px solid var(--line-soft)}
+
+/* ---------- お知らせ帯 ---------- */
+.notice{
+  background:var(--navy-soft);color:var(--navy);
+  text-align:center;padding:11px 24px;font-size:14px;line-height:1.6;
+}
+.notice a{color:var(--navy);font-weight:600}
+.notice .tag{
+  display:inline-block;background:var(--navy);color:#fff;
+  font-size:11px;font-weight:600;letter-spacing:.06em;
+  border-radius:4px;padding:2px 8px;margin-right:10px;vertical-align:1px;
+}
+
+/* ---------- ヒーロー ---------- */
+.hero{
+  position:relative;overflow:hidden;text-align:center;
+  padding:clamp(54px,7vw,92px) 0 0;
+  background:
+    radial-gradient(60% 50% at 78% 8%,rgba(214,186,140,.26),transparent 62%),
+    radial-gradient(50% 44% at 16% 22%,rgba(20,69,111,.09),transparent 66%),
+    linear-gradient(180deg,#fff 0%,#f7f8fa 100%);
+}
+.hero h1{
+  font-size:clamp(34px,6.2vw,68px);font-weight:600;line-height:1.26;
+  letter-spacing:-.025em;margin-bottom:20px;
+}
+.hero .lead{margin:0 auto 30px;font-size:clamp(16px,1.9vw,20px)}
+.hero-note{margin-top:20px;font-size:13px;color:var(--sub)}
+.hero-art{margin:clamp(34px,5vw,56px) auto 0;max-width:1120px;padding:0 24px}
+.hero-art svg{width:100%;height:auto;
+  filter:drop-shadow(0 26px 50px rgba(20,40,70,.13));}
+
+/* ---------- 3つの特徴 ---------- */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px)}
+.feat-i{
+  width:46px;height:46px;border-radius:13px;background:var(--navy-soft);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+}
+.feat-i svg{width:23px;height:23px;stroke:var(--navy);fill:none;stroke-width:1.7;
+            stroke-linecap:round;stroke-linejoin:round}
+.feat p{margin-top:9px;font-size:15px;line-height:1.8;color:var(--sub)}
+
+/* ---------- 料金プラン ---------- */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+.plan{
+  position:relative;background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:26px 22px 24px;display:flex;flex-direction:column;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.plan:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,40,70,.1)}
+.plan.best{border:2px solid var(--navy);box-shadow:0 14px 34px rgba(20,69,111,.13)}
+.plan-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;
+  border-radius:980px;padding:4px 14px;white-space:nowrap;
+}
+.plan-nm{font-size:15px;font-weight:600;letter-spacing:.01em}
+.plan-for{font-size:12px;color:var(--sub);margin-top:3px;min-height:1.6em}
+.plan-pr{margin:16px 0 4px;display:flex;align-items:baseline;gap:3px}
+.plan-pr b{font-size:clamp(28px,3.4vw,36px);font-weight:600;letter-spacing:-.02em;line-height:1}
+.plan-pr span{font-size:13px;color:var(--sub)}
+.plan-tax{font-size:11px;color:var(--sub)}
+.plan ul{margin:16px 0 20px;display:grid;gap:9px;flex:1}
+.plan li{position:relative;padding-left:22px;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.plan li::before{
+  content:"";position:absolute;left:2px;top:.52em;width:11px;height:6px;
+  border-left:1.8px solid var(--navy);border-bottom:1.8px solid var(--navy);
+  transform:rotate(-45deg);
+}
+.plan .btn{width:100%;padding:11px 18px;font-size:14px}
+
+/* 追加オプションの表 */
+.opt{width:100%;border-collapse:collapse;margin-top:34px;font-size:14px;background:#fff;
+     border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.opt th,.opt td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line-soft)}
+.opt thead th{background:var(--soft);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sub)}
+.opt tr:last-child td{border-bottom:0}
+.opt td:last-child,.opt th:last-child{text-align:right;white-space:nowrap}
+.opt .nm{font-weight:500;color:var(--ink)}
+.opt .de{font-size:12px;color:var(--sub);margin-top:2px}
+
+/* ---------- 座席・設備 ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{
+  background:#fff;border:1px solid var(--line-soft);border-radius:18px;
+  padding:24px 22px;transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,40,70,.08)}
+.card-i{
+  width:42px;height:42px;border-radius:12px;background:var(--navy-soft);
+  display:flex;align-items:center;justify-content:center;margin-bottom:15px;
+}
+.card-i svg{width:21px;height:21px;stroke:var(--navy);fill:none;stroke-width:1.7;
+            stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:16px;font-weight:600;margin-bottom:7px}
+.card p{font-size:14px;line-height:1.8;color:var(--sub)}
+.card .num{font-size:12px;color:var(--navy);font-weight:600;margin-top:10px;display:block}
+
+/* ---------- 座席レイアウト図 ---------- */
+.plan-fig{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:clamp(18px,3vw,34px);
+}
+.plan-fig svg{width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin-top:20px}
+.legend span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
+.legend i{width:13px;height:13px;border-radius:3px;display:block;flex:none}
+
+/* ---------- 利用の流れ ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,34px);counter-reset:s}
+.step{position:relative;padding-top:52px}
+.step::before{
+  counter-increment:s;content:counter(s);
+  position:absolute;top:0;left:0;width:38px;height:38px;border-radius:50%;
+  background:var(--navy);color:#fff;font-size:16px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.step h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.step p{font-size:14.5px;line-height:1.8;color:var(--sub)}
+
+/* ---------- アクセス・営業時間 ---------- */
+.access{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,3vw,40px);align-items:start}
+.mapbox{
+  position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(135deg,#eef1f5,#e3e7ed);aspect-ratio:4/3;
+}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .cap{
+  position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);
+  padding:10px 14px;font-size:12px;color:var(--sub);
+  border-top:1px solid var(--line-soft);
+}
+.info{width:100%;border-collapse:collapse;font-size:14.5px}
+.info th,.info td{padding:14px 0;border-bottom:1px solid var(--line-soft);vertical-align:top;text-align:left}
+.info th{width:90px;font-weight:600;color:var(--sub);font-size:13px;white-space:nowrap}
+.info td{line-height:1.8}
+.hours{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.hours td{padding:5px 0;border:0}
+.hours td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 申込フォーム ---------- */
+.form{
+  background:#fff;border:1px solid var(--line);border-radius:22px;
+  padding:clamp(24px,4vw,44px);box-shadow:0 18px 46px rgba(20,40,70,.07);
+}
+.field{margin-bottom:20px}
+.field > label{display:block;font-size:13.5px;font-weight:600;margin-bottom:7px}
+.req{font-size:10px;color:#fff;background:#c0483e;border-radius:3px;padding:2px 6px;margin-left:7px;vertical-align:1.5px;font-weight:600}
+.any{font-size:10px;color:var(--sub);background:var(--soft);border-radius:3px;padding:2px 6px;margin-left:7px;vertical-align:1.5px}
+.field input,.field select,.field textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px;transition:border-color .2s,box-shadow .2s;
+}
+.field textarea{min-height:110px;resize:vertical;line-height:1.7}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,69,111,.12);
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form .btn{width:100%;padding:16px;font-size:16px;margin-top:6px}
+.form-note{font-size:12px;color:var(--sub);margin-top:14px;line-height:1.7}
+.sent{
+  display:none;background:var(--navy-soft);border:1px solid #c9dcec;
+  border-radius:14px;padding:18px 20px;margin-top:18px;
+  font-size:14px;line-height:1.75;color:var(--navy);
+}
+.sent.show{display:block}
+
+/* ---------- フッター ---------- */
+.foot{background:var(--soft);color:var(--sub);font-size:13px;line-height:1.8;
+      border-top:1px solid var(--line-soft)}
+.foot-in{max-width:1040px;margin:0 auto;padding:48px 24px 36px}
+.foot a{color:var(--sub);text-decoration:none}
+.foot a:hover{color:var(--ink);text-decoration:underline}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;
+          padding-bottom:30px;border-bottom:1px solid var(--line)}
+.foot h4{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px}
+.foot li{margin-bottom:8px}
+.foot-brand .brand{margin-bottom:14px}
+.foot-bottom{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-top:22px;font-size:12px}
+.foot-bottom .sep{margin-left:auto}
+.demo-note{
+  background:#fff7e8;border:1px solid #f0dcb4;color:#7a5a20;
+  border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.75;margin-top:26px;
+}
+
+/* ---------- スクロールで表示 ---------- */
+.rv{opacity:0;transform:translateY(22px);
+    transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.07s}
+.rv.d2{transition-delay:.14s}
+.rv.d3{transition-delay:.21s}
+
+/* ---------- 画面幅ごとの調整 ---------- */
+@media (max-width:900px){
+  .nav-links{display:none}
+  .burger{display:block}
+  .plans{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .access{grid-template-columns:1fr}
+  .foot-top{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .feat,.steps{grid-template-columns:1fr}
+  .plans,.cards{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .foot-top{grid-template-columns:1fr}
+  .opt th:first-child,.opt td:first-child{padding-right:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .plan:hover,.card:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================== ナビゲーション ====================== -->
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="10" fill="#14456f"/>
+        <path d="M11 26c3.6-9 6.4-12.4 10.6-15.4" stroke="#8fc9a0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M21.8 10.4c2.6 4.8 1.6 9.6-1.4 12.2-2.6 2.2-6.4 1.8-8.2-.6" fill="#8fc9a0" opacity=".9"/>
+        <circle cx="27.5" cy="24.5" r="3.2" fill="#e8c88a"/>
+      </svg>
+      <span class="brand-txt"><b>自習室 こもれび</b><small>KOMOREBI</small></span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#feature">特徴</a>
+      <a href="#price">料金</a>
+      <a href="#room">座席・設備</a>
+      <a href="#access">アクセス</a>
+      <a class="nav-cta" href="#contact">見学を申し込む</a>
+    </div>
+
+    <button class="burger" id="burger" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="menu">
+      <b></b><b></b>
+    </button>
+  </div>
+</nav>
+
+<div class="menu" id="menu">
+  <a href="#feature">特徴</a>
+  <a href="#price">料金</a>
+  <a href="#room">座席・設備</a>
+  <a href="#layout">座席レイアウト</a>
+  <a href="#access">アクセス・営業時間</a>
+  <a href="#contact">見学を申し込む</a>
+</div>
+
+<!-- ====================== お知らせ帯 ====================== -->
+<!-- ★さしかえ：オープン日・キャンペーン内容 -->
+<div class="notice">
+  <span class="tag">お知らせ</span>
+  2026年4月1日オープン予定。いまの事前登録で<b>初月の月額料金が半額</b>になります。
+  <a href="#contact">詳しくはこちら &rsaquo;</a>
+</div>
+
+<!-- ====================== ヒーロー ====================== -->
+<header class="hero" id="top">
+  <div class="narrow">
+    <h1 class="rv">静かさを、<br>席ごとに。</h1>
+    <p class="lead rv d1">
+      話し声も、キーボードの音も届かない。
+      ひとりで集中するためだけに用意した、18席の自習室です。
+    </p>
+    <div class="btnrow rv d2">
+      <a class="btn" href="#contact">無料で見学を申し込む</a>
+      <a class="btn ghost" href="#price">料金プランを見る</a>
+    </div>
+    <p class="hero-note rv d2">1時間 400円のドロップインから。月額プランは 7,800円／月〜。</p>
+  </div>
+
+  <div class="hero-art rv d3">
+    <svg viewBox="0 0 1200 420" role="img" aria-label="自習室の室内イメージ。仕切りのある長机に4席ならび、それぞれにデスクライトとノートパソコン、椅子が置かれている。">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eef0f4"/>
+        </linearGradient>
+        <radialGradient id="warm" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e8c88a" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#e8c88a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f0cf90" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#f0cf90" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f6dfae" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#f6dfae" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1b3b5c"/><stop offset="100%" stop-color="#14456f"/>
+        </linearGradient>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+        <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fdf8ec"/><stop offset="100%" stop-color="#f2e5c8"/>
+        </linearGradient>
+        <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e4e6eb"/><stop offset="100%" stop-color="#eff1f4"/>
+        </linearGradient>
+        <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1d2b3d" stop-opacity=".11"/>
+          <stop offset="100%" stop-color="#1d2b3d" stop-opacity="0"/>
+        </linearGradient>
+
+        <!-- 机まわり1セット（これを4つ並べています） -->
+        <g id="booth">
+          <path d="M174 238 h30 l27 47 h-84 z" fill="url(#cone)"/>
+          <ellipse cx="189" cy="286" rx="54" ry="13" fill="url(#pool)"/>
+          <rect x="12" y="277" width="40" height="8" rx="2.5" fill="#ccd5e1"/>
+          <rect x="16" y="269" width="32" height="8" rx="2.5" fill="#e2d1b6"/>
+          <rect x="60" y="225" width="86" height="58" rx="5" fill="#ffffff" stroke="#cbd0d9" stroke-width="1.6"/>
+          <rect x="66" y="231" width="74" height="46" rx="2.5" fill="#eef1f6"/>
+          <rect x="48" y="281" width="110" height="6" rx="3" fill="#d3d8e0"/>
+          <rect x="160" y="265" width="17" height="20" rx="4" fill="#ffffff" stroke="#cbd0d9" stroke-width="1.4"/>
+          <path d="M177 270 q7 0 7 5 t-7 5" fill="none" stroke="#cbd0d9" stroke-width="1.4"/>
+          <rect x="187" y="232" width="4.5" height="53" rx="2" fill="#b4b9c3"/>
+          <ellipse cx="189" cy="240" rx="7" ry="3.4" fill="#f7e6bd"/>
+          <path d="M171 222 h36 l-6 16 h-24 z" fill="url(#shade)"/>
+          <rect x="70" y="296" width="80" height="62" rx="16" fill="#ccd1d9"/>
+          <rect x="105" y="354" width="9" height="26" rx="3" fill="#bfc5ce"/>
+          <ellipse cx="110" cy="382" rx="38" ry="7.5" fill="#bfc5ce"/>
+        </g>
+
+        <!-- 仕切りの上に置いた小さな観葉植物 -->
+        <g id="plant">
+          <path d="M22 34C10 30 6 18 10 7c10 2 14 15 12 27z" fill="#9ec8a8"/>
+          <path d="M22 34c12-6 16-18 12-28-10 3-14 16-12 28z" fill="#89b996"/>
+          <path d="M22 34c0-10 2-20 6-28" stroke="#75a583" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M9 33h26l-3.5 16h-19z" fill="#dcc8a9"/>
+          <rect x="7" y="30.5" width="30" height="4.5" rx="2.2" fill="#cdb48f"/>
+        </g>
+      </defs>
+
+      <rect width="1200" height="420" rx="26" fill="url(#bg)"/>
+      <ellipse cx="1010" cy="24" rx="340" ry="180" fill="url(#warm)"/>
+      <rect y="322" width="1200" height="98" fill="url(#fl)"/>
+
+      <!-- 窓 -->
+      <g stroke="#dcdfe6" stroke-width="3">
+        <rect x="168" y="34" width="212" height="106" rx="6" fill="url(#win)"/>
+        <path d="M274 34v106M168 87h212" fill="none"/>
+        <rect x="818" y="34" width="212" height="106" rx="6" fill="url(#win)"/>
+        <path d="M924 34v106M818 87h212" fill="none"/>
+      </g>
+      <g fill="#dfe2e8">
+        <rect x="158" y="138" width="232" height="7" rx="3.5"/>
+        <rect x="808" y="138" width="232" height="7" rx="3.5"/>
+      </g>
+
+      <!-- 壁に落ちる木漏れ日（店名の由来です） -->
+      <g fill="#e8c88a" opacity=".38" filter="url(#soft)">
+        <ellipse cx="432" cy="66" rx="30" ry="15" transform="rotate(-20 432 66)"/>
+        <ellipse cx="478" cy="112" rx="21" ry="10" transform="rotate(14 478 112)"/>
+        <ellipse cx="528" cy="58" rx="24" ry="12" transform="rotate(-8 528 58)"/>
+        <ellipse cx="572" cy="104" rx="17" ry="9"  transform="rotate(24 572 104)"/>
+        <ellipse cx="624" cy="68" rx="27" ry="13" transform="rotate(-26 624 68)"/>
+        <ellipse cx="676" cy="116" rx="15" ry="8"  transform="rotate(10 676 116)"/>
+        <ellipse cx="712" cy="60" rx="22" ry="11" transform="rotate(-14 712 60)"/>
+        <ellipse cx="764" cy="100" rx="19" ry="9"  transform="rotate(28 764 100)"/>
+      </g>
+
+      <!-- 背面のパネルと仕切り -->
+      <rect x="54" y="150" width="1092" height="136" rx="8" fill="#e9ebf0"/>
+      <rect x="54" y="150" width="1092" height="4" rx="2" fill="#dadde4"/>
+      <use href="#plant" x="236" y="101"/>
+      <use href="#plant" x="928" y="101"/>
+      <g fill="#dbdee5">
+        <rect x="48" y="138" width="13" height="150" rx="5"/>
+        <rect x="333" y="138" width="13" height="150" rx="5"/>
+        <rect x="618" y="138" width="13" height="150" rx="5"/>
+        <rect x="903" y="138" width="13" height="150" rx="5"/>
+        <rect x="1139" y="138" width="13" height="150" rx="5"/>
+      </g>
+
+      <!-- 長机 -->
+      <rect x="36" y="285" width="1128" height="15" rx="6" fill="#e2d1b6"/>
+      <rect x="36" y="299" width="1128" height="7" rx="3" fill="#cdb997"/>
+      <rect x="36" y="306" width="1128" height="22" fill="url(#sh)"/>
+
+      <!-- 4席ぶん -->
+      <use href="#booth" x="70"/>
+      <use href="#booth" x="355"/>
+      <use href="#booth" x="640"/>
+      <use href="#booth" x="925"/>
+    </svg>
+  </div>
+</header>
+
+<!-- ====================== 3つの特徴 ====================== -->
+<section class="sec" id="feature">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(36px,5vw,58px)">
+      <p class="eyebrow rv">Why KOMOREBI</p>
+      <h2 class="h2 rv">集中を邪魔するものを、<br>ぜんぶ置いていきました。</h2>
+      <p class="lead rv d1">カフェでも図書館でもない、「勉強と仕事のためだけの場所」をつくりました。</p>
+    </div>
+
+    <div class="feat">
+      <div class="rv">
+        <div class="feat-i"><svg viewBox="0 0 24 24"><path d="M3 11c0-1 .8-1.8 1.8-1.8H7l4.5-3.6a1 1 0 0 1 1.6.8v11.2a1 1 0 0 1-1.6.8L7 14.8H4.8A1.8 1.8 0 0 1 3 13z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/></svg></div>
+        <h3 class="h3">私語は、ゼロ。</h3>
+        <p>通話・打ち合わせは全面禁止。入室前にスマートフォンをマナーモードにしていただく運用で、紙をめくる音だけが聞こえる環境を保ちます。</p>
+      </div>
+      <div class="rv d1">
+        <div class="feat-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></div>
+        <h3 class="h3">24時間、あなたの席。</h3>
+        <p>月額の全日プランならICカードで24時間いつでも入室できます。仕事帰りの夜でも、試験前の早朝でも、思い立ったときに。</p>
+      </div>
+      <div class="rv d2">
+        <div class="feat-i"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></div>
+        <h3 class="h3">電源とWi-Fiは、全席に。</h3>
+        <p>各席に2口のコンセントとUSB-Cポート。光回線の専用Wi-Fiは上下1Gbpsで、オンライン講義や動画教材も止まりません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 料金プラン ====================== -->
+<!-- ★さしかえ：プラン名・金額・条件 -->
+<section class="sec soft" id="price">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(40px,5vw,62px)">
+      <p class="eyebrow rv">Price</p>
+      <h2 class="h2 rv">必要なぶんだけ、払う。</h2>
+      <p class="lead rv d1">入会金・保証金はいただきません。月額プランはいつでも当月末で解約できます。</p>
+    </div>
+
+    <div class="plans">
+      <div class="plan rv">
+        <div class="plan-nm">ドロップイン</div>
+        <div class="plan-for">まずは試してみたい方へ</div>
+        <div class="plan-pr"><b>¥400</b><span>／1時間</span></div>
+        <div class="plan-tax">税込・以降30分ごと¥200</div>
+        <ul>
+          <li>予約なしで当日利用できます</li>
+          <li>空いている席を自由に選べます</li>
+          <li>フリードリンク込み</li>
+        </ul>
+        <a class="btn ghost" href="#contact">このプランで相談</a>
+      </div>
+
+      <div class="plan rv d1">
+        <div class="plan-nm">1日パス</div>
+        <div class="plan-for">休日にじっくり使う方へ</div>
+        <div class="plan-pr"><b>¥1,500</b><span>／1日</span></div>
+        <div class="plan-tax">税込・当日中なら出入り自由</div>
+        <ul>
+          <li>開店から閉店まで使えます</li>
+          <li>昼食などの外出・再入室OK</li>
+          <li>ロッカーを1日無料で貸出</li>
+        </ul>
+        <a class="btn ghost" href="#contact">このプランで相談</a>
+      </div>
+
+      <div class="plan best rv d2">
+        <div class="plan-badge">いちばん人気</div>
+        <div class="plan-nm">月額・全日プラン</div>
+        <div class="plan-for">毎日の習慣にしたい方へ</div>
+        <div class="plan-pr"><b>¥13,800</b><span>／月</span></div>
+        <div class="plan-tax">税込・入会金なし</div>
+        <ul>
+          <li>年中無休・24時間いつでも入室</li>
+          <li>ICカードでそのまま入れます</li>
+          <li>ロッカー代が無料</li>
+          <li>いつでも当月末で解約できます</li>
+        </ul>
+        <a class="btn" href="#contact">このプランで相談</a>
+      </div>
+
+      <div class="plan rv d3">
+        <div class="plan-nm">月額・学生プラン</div>
+        <div class="plan-for">中高生・大学生・予備校生へ</div>
+        <div class="plan-pr"><b>¥7,800</b><span>／月</span></div>
+        <div class="plan-tax">税込・学生証の提示が必要です</div>
+        <ul>
+          <li>平日7:00〜23:00／土日祝8:00〜22:00</li>
+          <li>保護者の方の見学も歓迎します</li>
+          <li>中学生・高校生は保護者の同意が必要</li>
+        </ul>
+        <a class="btn ghost" href="#contact">このプランで相談</a>
+      </div>
+    </div>
+
+    <table class="opt rv">
+      <thead>
+        <tr><th>追加オプション</th><th>料金</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="nm">固定席（席番号の指定）</div><div class="de">毎回おなじ席を確保します。教材を置いたままにできます。</div></td>
+          <td>＋¥6,000／月</td>
+        </tr>
+        <tr>
+          <td><div class="nm">ロッカー</div><div class="de">A4のファイルが入るサイズ。全日プランは無料です。</div></td>
+          <td>¥1,000／月</td>
+        </tr>
+        <tr>
+          <td><div class="nm">モニター貸出（24インチ）</div><div class="de">数に限りがあります。先着順でのご案内です。</div></td>
+          <td>¥1,500／月</td>
+        </tr>
+        <tr>
+          <td><div class="nm">プリンター（白黒／カラー）</div><div class="de">受付のプリンターをお使いいただけます。</div></td>
+          <td>¥10／枚・¥50／枚</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====================== 座席・設備 ====================== -->
+<section class="sec" id="room">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(36px,5vw,58px)">
+      <p class="eyebrow rv">Facility</p>
+      <h2 class="h2 rv">全18席。<br>どの席も、ひとり用。</h2>
+      <p class="lead rv d1">相席はありません。机の幅は90cm以上あり、参考書を広げたままノートパソコンを置けます。</p>
+    </div>
+
+    <div class="cards">
+      <div class="card rv">
+        <div class="card-i"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M12 5v12"/></svg></div>
+        <h3>個室ブース席</h3>
+        <p>三方を高さ140cmのパネルで囲んだ半個室。視界に人が入らないので、長時間でも集中が切れません。幅90cm×奥行60cm。</p>
+        <span class="num">6席</span>
+      </div>
+      <div class="card rv d1">
+        <div class="card-i"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="7" rx="1.5"/><path d="M5 14v4M19 14v4"/></svg></div>
+        <h3>オープン席</h3>
+        <p>幅120cmのワイドデスク。前面にだけ低めの仕切りがあり、開放感を保ちながら視線は気になりません。</p>
+        <span class="num">9席</span>
+      </div>
+      <div class="card rv d2">
+        <div class="card-i"><svg viewBox="0 0 24 24"><path d="M4 8h16M6 8v10M18 8v10M12 3v5"/></svg></div>
+        <h3>スタンディング席</h3>
+        <p>立ったまま使える高さ100cmの机。眠くなってきたときや、短時間だけ作業したいときに。</p>
+        <span class="num">3席</span>
+      </div>
+      <div class="card rv">
+        <div class="card-i"><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></div>
+        <h3>光回線Wi-Fiと電源</h3>
+        <p>上下1Gbpsの専用回線。各席に2口コンセントとUSB-Cポートを備えています。延長コードの持ち込みは不要です。</p>
+        <span class="num">全席</span>
+      </div>
+      <div class="card rv d1">
+        <div class="card-i"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16"/><circle cx="15.5" cy="7.5" r="1"/><circle cx="15.5" cy="16.5" r="1"/></svg></div>
+        <h3>ロッカー・荷物置き</h3>
+        <p>A4ファイルが立てて入るロッカーを18台。教材や筆記具を置いて帰れるので、通うときは手ぶらで。</p>
+        <span class="num">18台</span>
+      </div>
+      <div class="card rv d2">
+        <div class="card-i"><svg viewBox="0 0 24 24"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 9.5h2.2a2 2 0 0 1 0 4H16"/><path d="M7 4.5v1.5M10 4v2M13 4.5v1.5"/></svg></div>
+        <h3>フリードリンク</h3>
+        <p>コーヒー、紅茶、緑茶、冷水を24時間ご用意。ふた付きの容器であれば、席までお持ちいただけます。</p>
+        <span class="num">24時間</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 座席レイアウト図 ====================== -->
+<!-- ★さしかえ：実際の間取りに合わせて四角の位置と数を変えてください -->
+<section class="sec soft2" id="layout">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(30px,4vw,46px)">
+      <p class="eyebrow rv">Floor plan</p>
+      <h2 class="h2 rv">席の配置を、<br>先に見ておけます。</h2>
+      <p class="lead rv d1">見学のときに「どの席にするか」を決めていただけるよう、間取りを公開しています。</p>
+    </div>
+
+    <div class="plan-fig rv d1">
+      <svg viewBox="0 0 900 420" role="img" aria-label="自習室の座席レイアウト図。北側に個室ブース6席、中央にオープン席9席、その右にスタンディング席3席、東側にロッカー・ドリンクコーナー・受付・お手洗いがあります。">
+        <!-- 外壁 -->
+        <rect x="20" y="20" width="860" height="380" rx="8" fill="#ffffff" stroke="#b9bec7" stroke-width="2.5"/>
+
+        <g font-family="inherit" text-anchor="middle">
+          <!-- 個室ブース 6席 -->
+          <g fill="#d7e7f5" stroke="#9dbfdc" stroke-width="1.6">
+            <rect x="70"  y="42" width="92" height="64" rx="5"/>
+            <rect x="180" y="42" width="92" height="64" rx="5"/>
+            <rect x="290" y="42" width="92" height="64" rx="5"/>
+            <rect x="400" y="42" width="92" height="64" rx="5"/>
+            <rect x="510" y="42" width="92" height="64" rx="5"/>
+            <rect x="620" y="42" width="92" height="64" rx="5"/>
+          </g>
+          <g fill="#2a5b85" font-size="15" font-weight="600">
+            <text x="116" y="72">1</text><text x="226" y="72">2</text><text x="336" y="72">3</text>
+            <text x="446" y="72">4</text><text x="556" y="72">5</text><text x="666" y="72">6</text>
+          </g>
+          <g fill="#6e8ba6" font-size="9.5">
+            <text x="116" y="90">個室</text><text x="226" y="90">個室</text><text x="336" y="90">個室</text>
+            <text x="446" y="90">個室</text><text x="556" y="90">個室</text><text x="666" y="90">個室</text>
+          </g>
+
+          <!-- ロッカー -->
+          <rect x="730" y="42" width="128" height="64" rx="5" fill="#f0f0f3" stroke="#d2d2d7" stroke-width="1.6"/>
+          <text x="794" y="79" fill="#6e6e73" font-size="11.5">ロッカー 18台</text>
+
+          <!-- オープン席 9席 -->
+          <g fill="#e2efe2" stroke="#afcbaf" stroke-width="1.6">
+            <rect x="70"  y="150" width="92" height="52" rx="5"/>
+            <rect x="180" y="150" width="92" height="52" rx="5"/>
+            <rect x="290" y="150" width="92" height="52" rx="5"/>
+            <rect x="70"  y="218" width="92" height="52" rx="5"/>
+            <rect x="180" y="218" width="92" height="52" rx="5"/>
+            <rect x="290" y="218" width="92" height="52" rx="5"/>
+            <rect x="70"  y="286" width="92" height="52" rx="5"/>
+            <rect x="180" y="286" width="92" height="52" rx="5"/>
+            <rect x="290" y="286" width="92" height="52" rx="5"/>
+          </g>
+          <g fill="#3f6b45" font-size="13" font-weight="600">
+            <text x="116" y="182">7</text><text x="226" y="182">8</text><text x="336" y="182">9</text>
+            <text x="116" y="250">10</text><text x="226" y="250">11</text><text x="336" y="250">12</text>
+            <text x="116" y="318">13</text><text x="226" y="318">14</text><text x="336" y="318">15</text>
+          </g>
+
+          <!-- スタンディング席 3席 -->
+          <g fill="#f6ebd8" stroke="#dcc49a" stroke-width="1.6">
+            <rect x="430" y="150" width="128" height="52" rx="5"/>
+            <rect x="430" y="218" width="128" height="52" rx="5"/>
+            <rect x="430" y="286" width="128" height="52" rx="5"/>
+          </g>
+          <g fill="#8a6c38" font-size="11">
+            <text x="494" y="178">16 スタンディング</text>
+            <text x="494" y="246">17 スタンディング</text>
+            <text x="494" y="314">18 スタンディング</text>
+          </g>
+
+          <!-- 共用スペース -->
+          <g fill="#f0f0f3" stroke="#d2d2d7" stroke-width="1.6">
+            <rect x="590" y="150" width="140" height="112" rx="5"/>
+            <rect x="590" y="278" width="140" height="60" rx="5"/>
+            <rect x="750" y="150" width="108" height="188" rx="5"/>
+          </g>
+          <g fill="#6e6e73" font-size="11.5">
+            <text x="660" y="200">ドリンク</text><text x="660" y="218">コーナー</text>
+            <text x="660" y="313">お手洗い</text>
+            <text x="804" y="240">受付</text><text x="804" y="258">（無人）</text>
+          </g>
+
+          <!-- 入口 -->
+          <rect x="300" y="392" width="110" height="16" rx="3" fill="#ffffff" stroke="#b9bec7" stroke-width="2.5"/>
+          <path d="M355 386 v-18 M348 378 l7 8 7-8" stroke="#14456f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="355" y="360" fill="#14456f" font-size="12" font-weight="600">入口</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span><i style="background:#d7e7f5;border:1.5px solid #9dbfdc"></i>個室ブース席（6席）</span>
+        <span><i style="background:#e2efe2;border:1.5px solid #afcbaf"></i>オープン席（9席）</span>
+        <span><i style="background:#f6ebd8;border:1.5px solid #dcc49a"></i>スタンディング席（3席）</span>
+        <span><i style="background:#f0f0f3;border:1.5px solid #d2d2d7"></i>共用スペース</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 利用の流れ ====================== -->
+<section class="sec">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(36px,5vw,56px)">
+      <p class="eyebrow rv">How to start</p>
+      <h2 class="h2 rv">3ステップで、<br>今日から使えます。</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv">
+        <h3>見学を申し込む</h3>
+        <p>下のフォームから希望日をお送りください。所要時間は15分ほど。実際の席に座って、静かさを確かめていただけます。押し売りはしません。</p>
+      </div>
+      <div class="step rv d1">
+        <h3>プランを決める</h3>
+        <p>見学のその場でお申し込みいただけます。身分証をご用意ください。月額プランの方にはICカードをその日のうちにお渡しします。</p>
+      </div>
+      <div class="step rv d2">
+        <h3>好きな席で、始める</h3>
+        <p>ICカードをかざして入室。席は早い者勝ちですが、固定席オプションを付ければ毎回おなじ席を確保できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== アクセス・営業時間 ====================== -->
+<!-- ★さしかえ：住所・最寄駅・電話番号。地図は下のコメントを参照 -->
+<section class="sec soft" id="access">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:clamp(34px,4.5vw,52px)">
+      <p class="eyebrow rv">Access</p>
+      <h2 class="h2 rv">駅から3分、<br>雨でもほぼ濡れません。</h2>
+    </div>
+
+    <div class="access">
+      <div class="mapbox rv">
+        <!--
+          ★さしかえ：ここを Google マップの埋め込みコードに置き換えてください。
+          Google マップ → 共有 → 地図を埋め込む → <iframe ...> をコピーして、
+          この <svg> ... </svg> ぜんぶと入れ替えるだけです。
+        -->
+        <svg viewBox="0 0 400 300" role="img" aria-label="略地図。駅の西口から大通りを north に進み、2つ目の角を左に入ったところに自習室があります。">
+          <rect width="400" height="300" fill="#eef1f5"/>
+          <g fill="#e2e6ec">
+            <rect x="20" y="30" width="110" height="80" rx="4"/>
+            <rect x="200" y="24" width="90" height="60" rx="4"/>
+            <rect x="310" y="30" width="70" height="90" rx="4"/>
+            <rect x="24" y="190" width="100" height="80" rx="4"/>
+            <rect x="300" y="200" width="80" height="70" rx="4"/>
+          </g>
+          <!-- 道路 -->
+          <rect x="0" y="130" width="400" height="30" fill="#ffffff"/>
+          <rect x="150" y="0" width="26" height="300" fill="#ffffff"/>
+          <rect x="0" y="128" width="400" height="1.5" fill="#dfe3e9"/>
+          <rect x="0" y="160" width="400" height="1.5" fill="#dfe3e9"/>
+          <!-- 線路と駅 -->
+          <rect x="0" y="246" width="400" height="12" fill="#cfd4dc"/>
+          <g stroke="#b6bcc6" stroke-width="2">
+            <path d="M10 246v12M40 246v12M70 246v12M100 246v12M130 246v12M160 246v12M190 246v12M220 246v12M250 246v12M280 246v12M310 246v12M340 246v12M370 246v12"/>
+          </g>
+          <rect x="120" y="222" width="110" height="26" rx="5" fill="#ffffff" stroke="#b9bec7" stroke-width="1.6"/>
+          <text x="175" y="240" text-anchor="middle" font-size="12" fill="#4a5260" font-family="inherit">みなと台駅</text>
+          <!-- 経路 -->
+          <path d="M163 222 V148 H262" stroke="#14456f" stroke-width="3" stroke-dasharray="7 6" fill="none" stroke-linecap="round"/>
+          <!-- 現地のピン -->
+          <g transform="translate(262,120)">
+            <path d="M0 26c0 0 13-13 13-21A13 13 0 1 0-13 5c0 8 13 21 13 21z" fill="#14456f"/>
+            <circle cy="5" r="4.6" fill="#ffffff"/>
+          </g>
+          <text x="262" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14456f" font-family="inherit">こもれび</text>
+        </svg>
+        <div class="cap">※ これは略地図です。公開前に Google マップの埋め込みに差し替えてください。</div>
+      </div>
+
+      <div class="rv d1">
+        <table class="info">
+          <tbody>
+            <tr><th>住所</th><td>〒000-0000<br>○○県○○市みなと台 2-14-5 こもれびビル 3F<br><span class="small">★さしかえ：実際の住所</span></td></tr>
+            <tr><th>最寄駅</th><td>みなと台駅 西口から徒歩3分<br><span class="small">西口を出て大通りを北へ、2つ目の信号を右折してすぐ。アーケードを通るので雨の日もほとんど濡れません。</span></td></tr>
+            <tr><th>電話</th><td>000-0000-0000<br><span class="small">★さしかえ：実際の電話番号（受付時間 10:00〜19:00）</span></td></tr>
+            <tr><th>駐輪場</th><td>ビル裏に10台ぶん（無料）。お車でお越しの場合は近隣のコインパーキングをご利用ください。</td></tr>
+            <tr>
+              <th>営業時間</th>
+              <td>
+                <table class="hours">
+                  <tbody>
+                    <tr><td>平日</td><td>7:00 – 23:00</td></tr>
+                    <tr><td>土・日・祝</td><td>8:00 – 22:00</td></tr>
+                    <tr><td>月額・全日プラン</td><td>24時間 入室可</td></tr>
+                    <tr><td>定休日</td><td>なし（年末年始を除く）</td></tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 申込フォーム ====================== -->
+<section class="sec" id="contact">
+  <div class="narrow">
+    <div class="center" style="margin-bottom:clamp(30px,4vw,44px)">
+      <p class="eyebrow rv">Contact</p>
+      <h2 class="h2 rv">まずは、見てから。</h2>
+      <p class="lead rv d1">見学は無料・15分ほどです。その場で契約する必要はありません。<br>1営業日以内に、担当からご連絡します。</p>
+    </div>
+
+    <form class="form rv d1" id="form" novalidate>
+      <div class="two">
+        <div class="field">
+          <label for="f-name">お名前<span class="req">必須</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="木漏 日向" required />
+        </div>
+        <div class="field">
+          <label for="f-kana">ふりがな<span class="any">任意</span></label>
+          <input id="f-kana" name="kana" type="text" placeholder="こもれ ひなた" />
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <label for="f-mail">メールアドレス<span class="req">必須</span></label>
+          <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="f-tel">電話番号<span class="any">任意</span></label>
+          <input id="f-tel" name="tel" type="tel" autocomplete="tel" placeholder="090-0000-0000" />
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <label for="f-date">見学の希望日<span class="any">任意</span></label>
+          <input id="f-date" name="date" type="date" />
+        </div>
+        <div class="field">
+          <label for="f-plan">気になっているプラン<span class="any">任意</span></label>
+          <select id="f-plan" name="plan">
+            <option value="">選んでください</option>
+            <option>ドロップイン（1時間 ¥400）</option>
+            <option>1日パス（¥1,500）</option>
+            <option>月額・全日プラン（¥13,800／月）</option>
+            <option>月額・学生プラン（¥7,800／月）</option>
+            <option>まだ決めていない・相談したい</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-msg">ご質問・ご要望<span class="any">任意</span></label>
+        <textarea id="f-msg" name="message" placeholder="例）中学生の子どもと一緒に見学したいです。土曜の午後は空いていますか？"></textarea>
+      </div>
+
+      <button class="btn" type="submit">この内容で見学を申し込む</button>
+
+      <p class="form-note">
+        ご入力いただいた内容は、見学のご案内のためだけに使用します。
+        <!-- ★さしかえ：公開するときは、実際の送信先（フォームサービスやメール）をつなげてください -->
+      </p>
+
+      <div class="sent" id="sent" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ====================== フッター ====================== -->
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#14456f"/>
+            <path d="M11 26c3.6-9 6.4-12.4 10.6-15.4" stroke="#8fc9a0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M21.8 10.4c2.6 4.8 1.6 9.6-1.4 12.2-2.6 2.2-6.4 1.8-8.2-.6" fill="#8fc9a0" opacity=".9"/>
+            <circle cx="27.5" cy="24.5" r="3.2" fill="#e8c88a"/>
+          </svg>
+          <span class="brand-txt"><b>自習室 こもれび</b><small>KOMOREBI</small></span>
+        </a>
+        <p>〒000-0000 ○○県○○市みなと台 2-14-5 こもれびビル 3F<br>
+           みなと台駅 西口から徒歩3分<br>
+           TEL 000-0000-0000（10:00〜19:00）</p>
+      </div>
+
+      <div>
+        <h4>メニュー</h4>
+        <ul>
+          <li><a href="#feature">特徴</a></li>
+          <li><a href="#price">料金プラン</a></li>
+          <li><a href="#room">座席・設備</a></li>
+          <li><a href="#layout">座席レイアウト</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ご利用について</h4>
+        <ul>
+          <li><a href="#access">アクセス・営業時間</a></li>
+          <li><a href="#contact">見学のお申し込み</a></li>
+          <li><a href="#price">追加オプション</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>そのほか</h4>
+        <ul>
+          <li><a href="#top">利用規約</a></li>
+          <li><a href="#top">プライバシーポリシー</a></li>
+          <li><a href="#top">特定商取引法に基づく表記</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>&copy; 2026 自習室 こもれび</span>
+      <span class="sep"></span>
+      <span>料金はすべて税込表示です。</span>
+    </div>
+
+    <div class="demo-note">
+      <b>これは開業準備中の見本サイトです。</b>
+      店名・料金・座席数・アクセスなどはすべて仮の内容で、実在する店舗の情報ではありません。
+      住所・電話番号・メールアドレスは、他の方の連絡先にあたらないよう、わざと「000」の仮の値にしてあります。
+      公開する前に「★さしかえ」と書かれた箇所を本当の情報に置き換えてください。
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   このページの動き
+     1. スマホのメニューの開閉
+     2. スクロールしたときに、ふわっと表示する
+     3. フォームの送信（見本なので、実際には送信しません）
+   ========================================================== */
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. メニューの開閉 ---------- */
+  var burger = document.getElementById('burger');
+  var menu   = document.getElementById('menu');
+  if (burger && menu){
+    burger.addEventListener('click', function(){
+      var open = menu.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+    menu.addEventListener('click', function(e){
+      if (e.target.tagName === 'A'){
+        menu.classList.remove('open');
+        burger.setAttribute('aria-expanded','false');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  /* ---------- 2. スクロールで表示 ---------- */
+  var items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)){
+    for (var i=0;i<items.length;i++) items[i].classList.add('in');
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin:'0px 0px -10% 0px', threshold:0.08 });
+    for (var j=0;j<items.length;j++) io.observe(items[j]);
+  }
+
+  /* ---------- 3. フォーム（見本なので送信しません） ---------- */
+  var form = document.getElementById('form');
+  var sent = document.getElementById('sent');
+  if (form && sent){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+
+      // かんたんな入力チェック
+      var name = form.elements['name'];
+      var mail = form.elements['email'];
+      var miss = [];
+      if (!name.value.trim()) miss.push('お名前');
+      if (!mail.value.trim() || mail.value.indexOf('@') < 0) miss.push('メールアドレス');
+
+      if (miss.length){
+        sent.className = 'sent show';
+        sent.textContent = miss.join('と') + 'を入力してください。';
+        (miss[0] === 'お名前' ? name : mail).focus();
+        return;
+      }
+
+      sent.className = 'sent show';
+      sent.innerHTML = '<b>' + name.value.trim() + ' 様、ありがとうございます。</b><br>'
+        + 'このページは見本のため、実際には送信されていません。'
+        + '公開するときは、フォームの送信先（メールやフォームサービス）をつないでください。';
+      sent.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+})();
+</script>
+</body>
+</html>
