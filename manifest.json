@@ -1,15 +1,54 @@
 {
   "name": "株ウォッチリスト",
   "short_name": "株ウォッチ",
-  "description": "日米株のウォッチリスト・ポートフォリオ・レーティング通知",
+  "description": "日米株のウォッチリスト・ポートフォリオ・レーティング通知／転売の仕入れ監視・帳簿（レシート・在庫・確定申告）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f121c",
   "theme_color": "#0f121c",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "帳簿（レシート・在庫・確定申告）",
+      "short_name": "帳簿",
+      "url": "./choubo.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "転売ウォッチ",
+      "short_name": "転売",
+      "url": "./sedori.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

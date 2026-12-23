@@ -44,6 +44,9 @@ body {
   backdrop-filter: blur(8px);
 }
 
+/* ライトテーマのときはヘッダーも白く（黒固定だと文字が読めなくなるため） */
+:root[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.92); }
+
 .topbar h1 { font-size: 20px; margin: 0; }
 
 .refresh-area { display: flex; align-items: center; gap: 10px; }

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="帳簿" />
+  <title>帳簿（レシート・在庫・確定申告）</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="style.css?v=20260706a" />
+  <link rel="stylesheet" href="sedori.css?v=1" />
+  <link rel="stylesheet" href="choubo.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>📒 帳簿</h1>
+    <div class="refresh-area">
+      <a class="s-link" href="index.html">📈 株アプリ</a>
+      <a class="s-link" href="sedori.html">🔔 転売ウォッチ</a>
+      <button id="themeToggle" class="ghost" title="ライト/ダーク切替">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="cTabs">
+    <button class="tab active" data-view="input">🧾 レシート登録</button>
+    <button class="tab" data-view="stock">📦 在庫</button>
+    <button class="tab" data-view="sales">💴 売上</button>
+    <button class="tab" data-view="tax">📊 確定申告</button>
+    <button class="tab" data-view="settings">⚙️ 設定</button>
+  </nav>
+
+  <main class="s-main">
+
+  <!-- ============================================================= -->
+  <!-- ① レシート登録                                                 -->
+  <!-- ============================================================= -->
+  <div class="c-view" data-view="input">
+
+    <section class="s-card">
+      <h2 class="s-h2">🧾 レシートを登録する</h2>
+      <p class="s-hint">
+        買った日に登録しておくと、確定申告のときに計算する手間がゼロになります。<br>
+        <b>仕入れ</b>＝これから売る物を買った。<b>経費</b>＝売る物以外（梱包材・送料・通信費など）。
+      </p>
+      <div class="c-seg" id="kindSeg">
+        <button class="c-seg-btn active" data-kind="shiire">🛒 仕入れ（売る物）</button>
+        <button class="c-seg-btn" data-kind="keihi">🧰 経費（売る物以外）</button>
+      </div>
+    </section>
+
+    <!-- --- 仕入れフォーム --- -->
+    <section class="s-card" id="formShiire">
+      <h2 class="s-h2">🛒 仕入れの登録 <span class="s-count">買った品物が自動で「在庫」に入ります</span></h2>
+
+      <div class="s-grid2">
+        <div class="s-field">
+          <label for="sh_date">買った日 <span class="s-req">必須</span></label>
+          <input id="sh_date" type="date" />
+        </div>
+        <div class="s-field">
+          <label for="sh_shop">お店の名前</label>
+          <input id="sh_shop" type="text" placeholder="例: ハードオフ〇〇店" />
+        </div>
+      </div>
+
+      <label class="c-label">買った品物 <span class="s-req">必須</span></label>
+      <p class="s-hint" style="margin:0 0 8px">
+        1行に1種類。同じ物を複数買ったときは「個数」を増やしてください（1点ずつ在庫になります）。
+      </p>
+      <div id="shLines" class="c-lines"></div>
+      <div class="s-btnrow" style="margin-bottom:12px">
+        <button id="shAddLine" class="s-ghost">➕ 行を追加</button>
+      </div>
+
+      <div class="s-grid2">
+        <div class="s-field">
+          <label for="sh_extra">仕入れにかかった送料など（円）</label>
+          <input id="sh_extra" type="number" inputmode="numeric" min="0" placeholder="0" />
+        </div>
+        <div class="s-field">
+          <label for="sh_pay">支払い方法</label>
+          <select id="sh_pay">
+            <option value="現金">現金</option>
+            <option value="クレジットカード">クレジットカード</option>
+            <option value="電子マネー・QR">電子マネー・QR決済</option>
+            <option value="口座振込">口座振込</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+      </div>
+      <p class="s-hint" style="margin:-6px 0 12px">
+        送料などは品物の数で割って、1点ずつの原価に上乗せします（これが正しい原価の出し方です）。
+      </p>
+
+      <div class="s-field">
+        <label for="sh_memo">メモ（任意）</label>
+        <input id="sh_memo" type="text" placeholder="例: ジャンクコーナーで購入" />
+      </div>
+
+      <div class="s-field">
+        <label for="sh_photo">レシートの写真（任意・あとで証拠になります）</label>
+        <input id="sh_photo" type="file" accept="image/*" capture="environment" />
+      </div>
+      <div id="shPhotoPrev" class="c-photoprev s-hide"></div>
+
+      <div class="c-total" id="shTotal">合計 0 円</div>
+
+      <div class="s-btnrow">
+        <button id="shSave" class="s-primary">💾 この仕入れを登録</button>
+        <button id="shClear" class="s-ghost">✖️ 入力を消す</button>
+      </div>
+      <div id="shMsg" class="s-msg s-hide"></div>
+    </section>
+
+    <!-- --- 経費フォーム --- -->
+    <section class="s-card s-hide" id="formKeihi">
+      <h2 class="s-h2">🧰 経費の登録 <span class="s-count">売る物以外の支払い</span></h2>
+
+      <div class="s-grid2">
+        <div class="s-field">
+          <label for="ke_date">支払った日 <span class="s-req">必須</span></label>
+          <input id="ke_date" type="date" />
+        </div>
+        <div class="s-field">
+          <label for="ke_shop">支払先（お店・会社名）</label>
+          <input id="ke_shop" type="text" placeholder="例: ダイソー / ヤマト運輸" />
+        </div>
+      </div>
+
+      <div class="s-grid2">
+        <div class="s-field">
+          <label for="ke_cat">科目（どの種類の経費か） <span class="s-req">必須</span></label>
+          <select id="ke_cat"></select>
+        </div>
+        <div class="s-field">
+          <label for="ke_total">金額（税込・円） <span class="s-req">必須</span></label>
+          <input id="ke_total" type="number" inputmode="numeric" min="0" placeholder="例: 1280" />
+        </div>
+      </div>
+      <p class="s-hint" id="catHint" style="margin:-6px 0 12px"></p>
+
+      <div class="s-grid2">
+        <div class="s-field">
+          <label for="ke_ratio">仕事で使った割合（％）</label>
+          <input id="ke_ratio" type="number" inputmode="numeric" min="1" max="100" value="100" />
+        </div>
+        <div class="s-field">
+          <label for="ke_pay">支払い方法</label>
+          <select id="ke_pay">
+            <option value="現金">現金</option>
+            <option value="クレジットカード">クレジットカード</option>
+            <option value="電子マネー・QR">電子マネー・QR決済</option>
+            <option value="口座振替">口座振替</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+      </div>
+      <p class="s-hint" style="margin:-6px 0 12px">
+        スマホ代や電気代など、<b>自分用と仕事用が混ざっている物</b>は割合を下げてください（例: スマホ代の半分が仕事なら 50）。
+        これを「家事按分（かじあんぶん）」といい、経費にできるのは仕事の分だけです。
+      </p>
+
+      <div class="s-field">
+        <label for="ke_memo">メモ（任意）</label>
+        <input id="ke_memo" type="text" placeholder="例: 梱包用のプチプチ" />
+      </div>
+
+      <div class="s-field">
+        <label for="ke_photo">レシートの写真（任意）</label>
+        <input id="ke_photo" type="file" accept="image/*" capture="environment" />
+      </div>
+      <div id="kePhotoPrev" class="c-photoprev s-hide"></div>
+
+      <div class="c-total" id="keTotal">経費にできる金額 0 円</div>
+
+      <div class="s-btnrow">
+        <button id="keSave" class="s-primary">💾 この経費を登録</button>
+        <button id="keClear" class="s-ghost">✖️ 入力を消す</button>
+      </div>
+      <div id="keMsg" class="s-msg s-hide"></div>
+    </section>
+
+    <!-- --- 最近のレシート --- -->
+    <section class="s-card">
+      <h2 class="s-h2">📂 登録したレシート <span class="s-count" id="recCount"></span></h2>
+      <div class="s-field" style="margin-bottom:10px">
+        <label for="recYear">表示する年</label>
+        <select id="recYear"></select>
+      </div>
+      <div id="recList" class="s-list"></div>
+    </section>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- ② 在庫                                                         -->
+  <!-- ============================================================= -->
+  <div class="c-view s-hide" data-view="stock">
+    <section class="s-card">
+      <h2 class="s-h2">📦 いまの在庫</h2>
+      <div class="c-stats" id="stockStats"></div>
+      <p class="s-hint">
+        「原価」は仕入れ値＋送料などです。<b>売れたら必ず「💴 売れた」を押してください</b>。
+        そこで利益が確定し、確定申告の数字になります。
+      </p>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">🔎 さがす・しぼりこむ</h2>
+      <div class="s-field">
+        <input id="stQuery" type="text" placeholder="品名で検索" />
+      </div>
+      <div class="c-seg c-seg-sm" id="stFilter">
+        <button class="c-seg-btn active" data-f="active">在庫中＋出品中</button>
+        <button class="c-seg-btn" data-f="zaiko">在庫中</button>
+        <button class="c-seg-btn" data-f="listed">出品中</button>
+        <button class="c-seg-btn" data-f="sold">売れた</button>
+        <button class="c-seg-btn" data-f="haiki">廃棄・返品</button>
+        <button class="c-seg-btn" data-f="all">すべて</button>
+      </div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">📋 一覧 <span class="s-count" id="stCount"></span></h2>
+      <div id="stList" class="s-list"></div>
+    </section>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- ③ 売上                                                         -->
+  <!-- ============================================================= -->
+  <div class="c-view s-hide" data-view="sales">
+    <section class="s-card">
+      <h2 class="s-h2">💴 売れた物と利益 <span class="s-count" id="saYearLabel"></span></h2>
+      <div class="s-field" style="margin-bottom:10px">
+        <label for="saYear">表示する年</label>
+        <select id="saYear"></select>
+      </div>
+      <div class="c-stats" id="saStats"></div>
+      <p class="s-hint">
+        <b>利益＝売値 −（販売手数料＋送料＋原価）</b>。ここの合計が、確定申告の「もうけ」のもとになります。
+      </p>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">📅 月ごとの売上</h2>
+      <div id="saMonthly" class="c-table-wrap"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">📋 売れた物の明細 <span class="s-count" id="saCount"></span></h2>
+      <div id="saList" class="s-list"></div>
+    </section>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- ④ 確定申告                                                     -->
+  <!-- ============================================================= -->
+  <div class="c-view s-hide" data-view="tax">
+    <section class="s-card">
+      <h2 class="s-h2">📊 確定申告の計算</h2>
+      <div class="s-field">
+        <label for="taxYear">申告する年（1月1日〜12月31日）</label>
+        <select id="taxYear"></select>
+      </div>
+      <p class="s-hint">
+        下の数字を、確定申告書の用紙（<b>収支内訳書</b>／青色申告なら<b>青色申告決算書</b>）に写すだけで申告できます。
+        項目名も用紙と同じ言葉にしてあります。
+      </p>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">① 売上（収入金額）</h2>
+      <div id="taxSales" class="c-table-wrap"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">② 売上原価（売れた物の仕入れ値）</h2>
+      <div id="taxCogs" class="c-table-wrap"></div>
+      <p class="s-hint">
+        仕入れたお金がそのまま経費になるのではなく、<b>売れた分だけ</b>が経費になります。
+        だから売れ残り（＝期末の在庫）は差し引きます。これが確定申告でいちばん間違えやすい所です。
+      </p>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">③ 経費</h2>
+      <div id="taxExp" class="c-table-wrap"></div>
+      <p class="s-hint">
+        販売手数料と発送の送料は、売上の明細から自動で集計しています（二重に入力しないでください）。
+      </p>
+    </section>
+
+    <section class="s-card c-result">
+      <h2 class="s-h2">④ もうけ（所得金額）</h2>
+      <div id="taxResult"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">📤 書き出し（CSV）</h2>
+      <p class="s-hint">
+        CSVはExcelや会計ソフト、税理士さんに渡せる表形式のファイルです。Excelで文字化けしない形式（BOM付きUTF-8）で保存します。
+      </p>
+      <div class="s-btnrow">
+        <button id="csvSum" class="s-primary">📊 年間集計</button>
+        <button id="csvSales" class="s-ghost">💴 売上明細</button>
+      </div>
+      <div class="s-btnrow">
+        <button id="csvExp" class="s-ghost">🧰 経費明細</button>
+        <button id="csvStock" class="s-ghost">📦 在庫（棚卸表）</button>
+      </div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">⚠️ このアプリで計算していないこと</h2>
+      <div class="s-note">
+        <ul>
+          <li><b>消費税</b>は税込のまま計算しています（売上1,000万円以下の免税事業者を想定）。インボイス登録をしている場合は別の計算が必要です。</li>
+          <li><b>減価償却</b>（10万円以上のパソコン・カメラなどを数年に分けて経費にする計算）は入っていません。該当する物を買ったら税理士さんか税務署に相談してください。</li>
+          <li><b>青色申告特別控除</b>（10万円・55万円・65万円）と、国民健康保険・年金などの<b>所得控除</b>は、確定申告書の方で引きます。</li>
+          <li>継続的に売って利益を出しているなら「事業所得」、不定期なら「雑所得」になります。迷ったら税務署（無料）に聞くのが確実です。</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- ⑤ 設定                                                         -->
+  <!-- ============================================================= -->
+  <div class="c-view s-hide" data-view="settings">
+    <section class="s-card">
+      <h2 class="s-h2">💾 バックアップ <span class="s-badge-ok">大事</span></h2>
+      <p class="s-hint">
+        帳簿のデータは<b>この端末のブラウザの中だけ</b>に保存されています。
+        機種変更・ブラウザの履歴削除・アプリの再インストールで消えます。
+        <b>月に1回はバックアップを保存</b>して、クラウド（iCloud・Googleドライブ等）に置いてください。
+      </p>
+      <label class="c-check">
+        <input id="bkPhotos" type="checkbox" checked /> レシート写真も一緒に保存する（ファイルが大きくなります）
+      </label>
+      <div class="s-btnrow">
+        <button id="bkSave" class="s-primary">💾 バックアップを保存</button>
+        <button id="bkLoad" class="s-ghost">📂 バックアップから復元</button>
+        <input id="bkFile" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div id="bkMsg" class="s-msg s-hide"></div>
+      <div id="bkUsage" class="s-hint"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">💳 販売手数料の既定値</h2>
+      <p class="s-hint">
+        「売れた」を登録するときに、販売先を選ぶと自動で入る手数料率です。
+        手数料率は変更されることがあるので、変わったらここを直してください。
+      </p>
+      <div id="feeRows"></div>
+      <div class="s-btnrow">
+        <button id="feeSave" class="s-primary">💾 手数料率を保存</button>
+      </div>
+      <div id="feeMsg" class="s-msg s-hide"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">🧪 使い方を試す</h2>
+      <p class="s-hint">
+        データが1件もないと画面の見方が分かりにくいので、お試し用のサンプルを入れられます。
+        確認が終わったら「サンプルを消す」で元に戻せます（自分で入れたデータは消えません）。
+      </p>
+      <div class="s-btnrow">
+        <button id="demoAdd" class="s-ghost">🧪 サンプルを入れる</button>
+        <button id="demoDel" class="s-ghost">🧹 サンプルを消す</button>
+      </div>
+      <div id="demoMsg" class="s-msg s-hide"></div>
+    </section>
+
+    <section class="s-card">
+      <h2 class="s-h2">🗑 データを全部消す</h2>
+      <p class="s-hint">元に戻せません。先に必ずバックアップを保存してください。</p>
+      <div class="s-btnrow">
+        <button id="wipeBtn" class="s-ghost" style="color:var(--down)">🗑 全部消す</button>
+      </div>
+    </section>
+  </div>
+
+  </main>
+
+  <!-- ============================================================= -->
+  <!-- 編集・売上登録のダイアログ                                      -->
+  <!-- ============================================================= -->
+  <div id="modal" class="c-modal s-hide">
+    <div class="c-modal-box">
+      <div class="c-modal-head">
+        <span id="modalTitle">　</span>
+        <button id="modalClose" class="s-tiny">✖️ 閉じる</button>
+      </div>
+      <div id="modalBody" class="c-modal-body"></div>
+      <div class="s-btnrow" id="modalFoot"></div>
+      <div id="modalMsg" class="s-msg s-hide"></div>
+    </div>
+  </div>
+
+  <script src="choubo.js?v=1"></script>
+</body>
+</html>

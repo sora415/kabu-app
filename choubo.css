@@ -1,0 +1,290 @@
+/* 帳簿（レシート・在庫・確定申告）専用のスタイル。
+   style.css の色変数(--bg など)と sedori.css の s-* クラスを土台に使う。 */
+
+.c-view { display: flex; flex-direction: column; gap: 14px; }
+
+/* --- 2択・複数択のボタン列（仕入れ/経費、在庫のしぼりこみ） --- */
+.c-seg {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px;
+}
+.c-seg-btn {
+  flex: 1 1 auto;
+  min-width: 110px;
+  padding: 11px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.c-seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+.c-seg.c-seg-sm .c-seg-btn { min-width: 86px; padding: 8px 10px; font-size: 12px; }
+
+/* --- 仕入れ明細の入力行 --- */
+.c-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.c-lines { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+.c-line {
+  display: grid;
+  grid-template-columns: 1fr 112px 76px 44px;
+  gap: 6px;
+  align-items: end;
+}
+.c-line .f { display: block; min-width: 0; }
+.c-line .f > span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.c-line input {
+  width: 100%;
+  min-width: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 11px 10px;
+  font: inherit;
+  font-size: 15px;   /* 16px未満だとiPhoneで勝手に拡大するため大きめ */
+}
+.c-line input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.c-line .rm {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--down);
+  border-radius: 8px;
+  padding: 12px 0;
+  font-size: 13px;
+  height: 43px;
+}
+/* スマホでは「品名」を1行、「仕入値・個数・削除」を1行に */
+@media (max-width: 480px) {
+  .c-line {
+    grid-template-columns: 1fr 76px 44px;
+    grid-template-areas: "n n n" "c q r";
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .c-lines .c-line:last-child { border-bottom: none; padding-bottom: 0; }
+  .c-line .nm { grid-area: n; }
+  .c-line .cs { grid-area: c; }
+  .c-line .qt { grid-area: q; }
+  .c-line .rm { grid-area: r; }
+}
+
+/* --- 合計の表示 --- */
+.c-total {
+  margin: 12px 0 10px;
+  padding: 13px 15px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: right;
+}
+.c-total small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+/* --- 写真プレビュー --- */
+.c-photoprev { margin: -4px 0 12px; }
+.c-photoprev img {
+  max-width: 150px;
+  max-height: 150px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+}
+.c-photoprev .c-psize { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* --- 数字のタイル（在庫・売上のサマリ） --- */
+.c-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.c-stat {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 13px;
+}
+.c-stat .k { font-size: 11.5px; color: var(--muted); }
+.c-stat .v { font-size: 19px; font-weight: 700; margin-top: 4px; }
+.c-stat .v small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.c-stat.up .v { color: var(--up); }
+.c-stat.down .v { color: var(--down); }
+.c-stat.warn { border-color: #d6a23a; }
+.c-stat.warn .v { color: #e8b457; }
+
+/* --- 一覧のカード（レシート・在庫・売上） --- */
+.c-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--panel-2);
+}
+.c-row .rh {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  align-items: baseline;
+}
+.c-row .rn { font-size: 14px; font-weight: 700; line-height: 1.45; word-break: break-word; }
+.c-row .rp { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.c-row .rm2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.75; }
+.c-row .rm2 b { color: var(--text); }
+.c-row .rb { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+.c-row .rb button {
+  font-size: 11.5px;
+  padding: 8px 11px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.c-row .rb button.go { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.c-row .rb button.del { color: var(--down); }
+.c-row.sold { border-left: 3px solid var(--up); }
+.c-row.listed { border-left: 3px solid var(--accent); }
+.c-row.haiki { border-left: 3px solid var(--down); opacity: .72; }
+.c-row .thumb {
+  width: 46px; height: 46px; object-fit: cover;
+  border-radius: 6px; border: 1px solid var(--border);
+  flex: 0 0 46px; cursor: pointer; background: var(--panel);
+}
+.c-row .rtop { display: flex; gap: 10px; align-items: flex-start; }
+.c-row .rtop > .rbody { flex: 1; min-width: 0; }
+
+.c-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+  vertical-align: 1px;
+  margin-left: 5px;
+}
+.c-pill.p-sold { border-color: var(--up); color: var(--up); }
+.c-pill.p-listed { border-color: var(--accent); color: var(--accent); }
+.c-pill.p-haiki { border-color: var(--down); color: var(--down); }
+
+/* --- 集計の表（確定申告・月別） --- */
+.c-table-wrap { overflow-x: auto; }
+.c-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.c-tbl th, .c-tbl td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+.c-tbl td.n, .c-tbl th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c-tbl th { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.c-tbl tr.sum td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: none; }
+.c-tbl tr.minus td { color: var(--down); }
+.c-tbl td .sub { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.6; }
+.c-tbl tr:last-child td { border-bottom: none; }
+
+/* --- 所得の結果 --- */
+.c-result { border-color: var(--accent); }
+.c-big {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 6px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.c-big.up { color: var(--up); }
+.c-big.down { color: var(--down); }
+.c-formula { font-size: 12px; color: var(--muted); line-height: 1.9; }
+.c-formula b { color: var(--text); }
+
+.c-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text);
+  margin: 10px 0 12px;
+  line-height: 1.6;
+}
+.c-check input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--accent); }
+
+/* --- 手数料率の設定行 --- */
+.c-fee { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.c-fee label { flex: 1; font-size: 13px; }
+.c-fee input {
+  width: 92px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+  font-size: 15px;
+  text-align: right;
+}
+.c-fee .pct { font-size: 12px; color: var(--muted); }
+
+/* --- ダイアログ --- */
+.c-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+@media (min-width: 560px) { .c-modal { align-items: center; padding: 20px; } }
+.c-modal-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+@media (min-width: 560px) { .c-modal-box { border-radius: 14px; } }
+.c-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.c-modal-head .s-tiny { margin-left: 0; }
+.c-modal-body { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.c-modal-body img.full { width: 100%; border-radius: 8px; }
+.c-modal-body .c-profit {
+  position: sticky;     /* 入力中もずっと利益が見えるようにする */
+  bottom: 0;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+}
+.c-modal-body .c-profit small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 5px; line-height: 1.7; }
+.c-modal-body .c-profit { box-shadow: 0 -8px 14px -10px rgba(0, 0, 0, .9); }
